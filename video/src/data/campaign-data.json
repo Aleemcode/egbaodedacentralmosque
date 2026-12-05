@@ -1,0 +1,225 @@
+{
+  "campaignTarget": 500000000,
+  "amountReceived": 2500000,
+  "lastUpdated": "2026-12-05",
+  "currency": "NGN",
+  "currencySymbol": "₦",
+  "projectTitle": "Egba Odeda Central Mosque",
+  "fullProjectTitle": "Proposed Central Mosque, Multipurpose Hall, Shops and Spiritual Washing Centre for Egba Odeda Central Mosque",
+  "subtitle": "Central Mosque · Multipurpose Hall · 5 Waqf Shops · Spiritual Washing Centre",
+  "location": "Along Abeokuta-Ibadan Road, Orile Emere, Odeda LGA, Ogun State",
+  "shortLocation": "Orile Emere, Odeda LGA, Ogun State",
+  "websiteUrl": "https://egbaodedacentralmosque.org",
+  "websiteDomain": "egbaodedacentralmosque.org",
+  "hadithQuote": "Whoever builds a mosque for Allah, Allah will build for him a house like it in Paradise.",
+  "hadithSource": "Sahih al-Bukhari & Sahih Muslim",
+  "bankAccounts": [
+    {
+      "id": "ngn-zenith",
+      "currency": "NGN",
+      "label": "Nigeria Naira Account",
+      "bank": "ZENITH BANK PLC",
+      "accountName": "EGBA ODEDA CENTRAL MOSQUE PROJECT",
+      "accountNumber": "1312913910",
+      "badge": "Local Naira Transfer"
+    },
+    {
+      "id": "usd-zenith",
+      "currency": "USD",
+      "label": "US Dollar Domiciliary Account",
+      "bank": "ZENITH BANK PLC",
+      "accountName": "EGBA ODEDA CENTRAL MOSQUE PROJECT",
+      "accountNumber": "5076230045",
+      "badge": "International / Diaspora USD"
+    }
+  ],
+  "internationalGiving": {
+    "platform": "GoFundMe / LaunchGood",
+    "url": "",
+    "status": "coming_soon",
+    "note": "Online card/diaspora portal link can be enabled here anytime. Diaspora donors can donate directly via Zenith Bank USD Domiciliary Account (5076230045) or confirm via WhatsApp."
+  },
+  "contacts": [
+    {
+      "role": "Chief Imam / Mosque Representative",
+      "display": "08039177669",
+      "whatsapp": "2348039177669",
+      "tel": "+2348039177669"
+    },
+    {
+      "role": "Building & Fundraising Committee Member",
+      "display": "08035718301",
+      "whatsapp": "2348035718301",
+      "tel": "+2348035718301"
+    }
+  ],
+  "facilities": [
+    {
+      "id": "mosque",
+      "title": "Main Central Mosque",
+      "tag": "Worship & Knowledge",
+      "description": "Two-storey contemporary Islamic sanctuary with twin golden-domed minarets, ribbed dome, upper mezzanine gallery, arched colonnades, and spacious prayer halls.",
+      "image": "/renders/04-main-mosque-hero-perspective.webp"
+    },
+    {
+      "id": "hall",
+      "title": "Multipurpose Hall",
+      "tag": "Community & Events",
+      "description": "Dedicated community hall for Islamic lectures, Nikah ceremonies, Ramadan Tafsir, youth empowerment programs, and community gatherings.",
+      "image": "/renders/01-main-mosque-front.webp"
+    },
+    {
+      "id": "washing",
+      "title": "Spiritual Washing Centre",
+      "tag": "Janazah Dignity",
+      "description": "Purpose-built, serene Islamic washing and preparation facility ensuring dignified last rites for members of the Ummah across Odeda and environs.",
+      "image": "/renders/02-washing-centre-courtyard.webp"
+    },
+    {
+      "id": "shops",
+      "title": "5 Commercial Waqf Shops",
+      "tag": "Self-Sustaining Endowment",
+      "description": "Five modern lock-up commercial units designed as an ongoing Waqf endowment so rental income funds utilities, cleaning, and long-term maintenance.",
+      "image": "/renders/03-commercial-shops-waqf.webp"
+    }
+  ],
+  "sponsorMaterials": [
+    {
+      "id": "blocks",
+      "name": "225mm Sandcrete Blocks",
+      "unit": "block",
+      "unitPlural": "blocks",
+      "unitRate": 1000,
+      "presets": [10, 50, 100, 1000],
+      "category": "Structure",
+      "description": "Build the sacred walls of the Central Mosque and complex."
+    },
+    {
+      "id": "cement",
+      "name": "Standard Cement",
+      "unit": "bag",
+      "unitPlural": "bags",
+      "unitRate": 13200,
+      "presets": [1, 5, 10, 50],
+      "category": "Structure",
+      "description": "Foundation, columns, beams, and blockwork bonding."
+    },
+    {
+      "id": "wall-tiles",
+      "name": "Ceramic Wall Tiles (600×300mm)",
+      "unit": "carton",
+      "unitPlural": "cartons",
+      "unitRate": 11500,
+      "presets": [2, 5, 10, 25],
+      "category": "Finishes",
+      "description": "Clean ablution areas, walls, and interior finishes."
+    },
+    {
+      "id": "floor-tiles",
+      "name": "Glazed Floor Tiles (600×600mm)",
+      "unit": "carton",
+      "unitPlural": "cartons",
+      "unitRate": 15000,
+      "presets": [2, 5, 10, 25],
+      "category": "Finishes",
+      "description": "Durable glazed floor tiling and skirting across halls."
+    },
+    {
+      "id": "paving",
+      "name": "Interlocking Paving Stones (75mm)",
+      "unit": "m²",
+      "unitPlural": "m²",
+      "unitRate": 25000,
+      "presets": [2, 5, 10, 20],
+      "category": "External",
+      "description": "Pre-cast courtyard driveway and worshipper parking."
+    },
+    {
+      "id": "single-door",
+      "name": "Single Leaf Foreign Door",
+      "unit": "door",
+      "unitPlural": "doors",
+      "unitRate": 250000,
+      "presets": [1, 2, 4],
+      "category": "Doors & Windows",
+      "description": "High-grade architectural doors for offices and rooms."
+    },
+    {
+      "id": "double-door",
+      "name": "Double Leaf Entrance Door",
+      "unit": "door",
+      "unitPlural": "doors",
+      "unitRate": 455000,
+      "presets": [1, 2],
+      "category": "Doors & Windows",
+      "description": "Grand double-leaf arched entrance doors for main halls."
+    },
+    {
+      "id": "steel",
+      "name": "Reinforcement Steel Bar (Y10/Y12/Y16)",
+      "unit": "ton",
+      "unitPlural": "tons",
+      "unitRate": 1350000,
+      "presets": [1, 2, 5],
+      "category": "Structure",
+      "description": "High-tensile structural steel skeleton for two storeys."
+    },
+    {
+      "id": "borehole",
+      "name": "120m Borehole Drilling & 2HP Pump",
+      "unit": "unit",
+      "unitPlural": "units",
+      "unitRate": 2500000,
+      "presets": [1],
+      "category": "Water (Sadaqah Jariyah)",
+      "description": "Complete deep borehole + casing + pump for clean ablution water."
+    },
+    {
+      "id": "water-tower",
+      "name": "30,000L Galvanized Steel Water Tower",
+      "unit": "unit",
+      "unitPlural": "units",
+      "unitRate": 3500000,
+      "presets": [1],
+      "category": "Water (Sadaqah Jariyah)",
+      "description": "10m high galvanized stanchion stand supporting complex water supply."
+    }
+  ],
+  "constructionMilestones": [
+    {
+      "phase": "Stage 1",
+      "title": "Substructure, Foundation & Drainage",
+      "allocation": 85000000,
+      "status": "in_progress",
+      "summary": "Site clearing, setting out, foundation concrete, reinforcement, damp-proof membrane, and septic/soakaway works."
+    },
+    {
+      "phase": "Stage 2",
+      "title": "Superstructure & Structural Frame",
+      "allocation": 135000000,
+      "status": "upcoming",
+      "summary": "Two-storey reinforced concrete columns, beams, suspended slab, and 225mm sandcrete blockwork across all buildings."
+    },
+    {
+      "phase": "Stage 3",
+      "title": "Roofing, Twin Minarets, Doors & Windows",
+      "allocation": 95000000,
+      "status": "upcoming",
+      "summary": "Timber trusses, aluminium roofing, golden domes & minarets, casement windows, and foreign entrance doors."
+    },
+    {
+      "phase": "Stage 4",
+      "title": "Finishes, M&E, Water Tower & External Works",
+      "allocation": 115000000,
+      "status": "upcoming",
+      "summary": "P.O.P ceilings, tiling, painting, stainless-steel balustrades, electrical/plumbing, borehole, 30,000L tower, and interlocking."
+    },
+    {
+      "phase": "Stage 5",
+      "title": "Prayer Hall Furnishing, Solar/Audio & Commissioning",
+      "allocation": 70000000,
+      "status": "upcoming",
+      "summary": "Custom prayer carpets, solar & power backup, acoustic/PA system, cooling, Waqf shop outfitting, and commissioning."
+    }
+  ]
+}

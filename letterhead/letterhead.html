@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Egba Odeda Central Mosque — Official Letterhead</title>
+  <style>
+    @font-face {
+      font-family: 'Outfit';
+      font-style: normal;
+      font-weight: 400;
+      src: url('../assets/fonts/outfit-latin-400-normal.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Outfit';
+      font-style: normal;
+      font-weight: 500;
+      src: url('../assets/fonts/outfit-latin-500-normal.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Outfit';
+      font-style: normal;
+      font-weight: 600;
+      src: url('../assets/fonts/outfit-latin-600-normal.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Outfit';
+      font-style: normal;
+      font-weight: 700;
+      src: url('../assets/fonts/outfit-latin-700-normal.woff2') format('woff2');
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 210mm;
+      height: 297mm;
+      background: #FFFFFF;
+      color: #0F1D2B;
+      font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .page {
+      position: relative;
+      width: 210mm;
+      height: 297mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      background: #FFFFFF;
+    }
+
+    .top-bar {
+      height: 5mm;
+      background: linear-gradient(90deg, #0F1D2B 0%, #0F1D2B 58%, #3A7BB9 58%, #3A7BB9 84%, #EDB893 84%, #EDB893 100%);
+      width: 100%;
+    }
+
+    .header {
+      padding: 9mm 18mm 6mm 18mm;
+      border-bottom: 1.5px solid #3A7BB9;
+      position: relative;
+    }
+
+    .header::after {
+      content: '';
+      position: absolute;
+      left: 18mm;
+      right: 18mm;
+      bottom: -4.5px;
+      height: 1.5px;
+      background: #EDB893;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10mm;
+    }
+
+    .logo-wrap img {
+      height: 17mm;
+      width: auto;
+      display: block;
+    }
+
+    .header-meta {
+      text-align: right;
+    }
+
+    .committee-title {
+      font-size: 9.5pt;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #3A7BB9;
+      margin-bottom: 1.5mm;
+    }
+
+    .project-sub {
+      font-size: 8pt;
+      font-weight: 500;
+      color: #4D7398;
+      line-height: 1.4;
+    }
+
+    .address-line {
+      font-size: 8pt;
+      font-weight: 600;
+      color: #0F1D2B;
+      margin-top: 1mm;
+    }
+
+    .ref-strip {
+      padding: 6mm 18mm 0 18mm;
+      display: flex;
+      justify-content: space-between;
+      font-size: 8.5pt;
+      color: #4D7398;
+      font-weight: 500;
+    }
+
+    .ref-field {
+      display: flex;
+      align-items: baseline;
+      gap: 2mm;
+    }
+
+    .ref-line {
+      display: inline-block;
+      width: 38mm;
+      border-bottom: 1px dotted #CBD5E1;
+    }
+
+    .body-area {
+      position: relative;
+      flex: 1;
+      padding: 10mm 18mm;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .watermark {
+      width: 96mm;
+      height: auto;
+      opacity: 0.045;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .footer {
+      padding: 5mm 18mm 7mm 18mm;
+      background: #FAF9F5;
+      border-top: 1.5px solid #EDB893;
+    }
+
+    .footer-grid {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 8mm;
+    }
+
+    .footer-left {
+      font-size: 7.8pt;
+      line-height: 1.5;
+      color: #0F1D2B;
+    }
+
+    .footer-left strong {
+      color: #3A7BB9;
+      font-weight: 700;
+    }
+
+    .footer-right {
+      text-align: right;
+      font-size: 7.8pt;
+      line-height: 1.5;
+      color: #0F1D2B;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .footer-right strong {
+      color: #3A7BB9;
+      font-weight: 700;
+    }
+
+    .bottom-bar {
+      height: 3.5mm;
+      background: #0F1D2B;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div>
+      <div class="top-bar"></div>
+      <header class="header">
+        <div class="header-row">
+          <div class="logo-wrap">
+            <img src="../assets/logo/logo-horizontal-primary.svg" alt="Egba Odeda Central Mosque Logo" />
+          </div>
+          <div class="header-meta">
+            <div class="committee-title">Building &amp; Fundraising Committee</div>
+            <div class="project-sub">Central Mosque · Multipurpose Hall · Waqf Shops · Spiritual Washing Centre</div>
+            <div class="address-line">Along Abeokuta–Ibadan Road, Orile Emere, Odeda LGA, Ogun State</div>
+          </div>
+        </div>
+      </header>
+
+      <div class="ref-strip">
+        <div class="ref-field"><span>Our Ref:</span><span class="ref-line"></span></div>
+        <div class="ref-field"><span>Date:</span><span class="ref-line"></span></div>
+      </div>
+    </div>
+
+    <main class="body-area">
+      <img class="watermark" src="../assets/logo/logo-mark-primary.svg" alt="" />
+    </main>
+
+    <div>
+      <footer class="footer">
+        <div class="footer-grid">
+          <div class="footer-left">
+            <div><strong>Official Inquiries &amp; Verification:</strong> 08039177669 &nbsp;|&nbsp; 08035718301</div>
+            <div><strong>Campaign Portal:</strong> https://egbaodedacentralmosque.org</div>
+            <div style="color:#4D7398;margin-top:1mm;">Trustees &amp; Project Governance · Egba Odeda Central Mosque Project</div>
+          </div>
+          <div class="footer-right">
+            <div><strong>ZENITH BANK PLC</strong> — EGBA ODEDA CENTRAL MOSQUE PROJECT</div>
+            <div><strong>NGN Account:</strong> 1312913910 &nbsp;|&nbsp; <strong>USD Domiciliary:</strong> 5076230045</div>
+            <div style="color:#3A7BB9;font-weight:700;margin-top:1mm;">Committee Development Target: ₦500,000,000</div>
+          </div>
+        </div>
+      </footer>
+      <div class="bottom-bar"></div>
+    </div>
+  </div>
+</body>
+</html>
