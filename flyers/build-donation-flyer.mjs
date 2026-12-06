@@ -59,32 +59,32 @@ body{font-family:'Outfit',sans-serif;color:#0F1D2B;-webkit-font-smoothing:antial
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
 
 .head{position:absolute;left:56px;right:56px;top:50px;display:flex;justify-content:space-between;align-items:center}
-.logo{width:232px;height:71px}
+.logo{width:290px;height:88px}
 .logo svg{width:100%;height:100%;display:block}
 .stamp{text-align:right;line-height:1.35}
-.stamp .eyebrow{color:#9A5E33}
-.stamp b{display:block;font-size:17px;font-weight:600;color:#0F1D2B;letter-spacing:-.01em}
+.stamp .eyebrow{color:#9A5E33;font-size:14px;font-weight:600}
+.stamp b{display:block;margin-top:2px;font-size:21px;font-weight:600;color:#0F1D2B;letter-spacing:-.01em}
 
-h1{position:absolute;left:56px;top:168px;font-size:96px;font-weight:600;letter-spacing:-.045em;line-height:.94;color:#0F1D2B}
+h1{position:absolute;left:56px;top:172px;font-size:96px;font-weight:600;letter-spacing:-.045em;line-height:.94;color:#0F1D2B}
 h1 em{font-style:normal;font-weight:300;color:#3A7BB9;letter-spacing:-.05em}
-.hadith{position:absolute;left:58px;top:368px;width:420px;font-size:16px;line-height:1.45;color:rgba(15,29,43,.72)}
-.hadith small{display:block;margin-top:6px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:rgba(15,29,43,.5)}
+.hadith{position:absolute;left:58px;top:372px;width:520px;padding-left:18px;border-left:3px solid #E3A06B;font-size:21px;font-weight:500;line-height:1.4;color:#0F1D2B}
+.hadith small{display:block;margin-top:8px;font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#9A5E33}
 
 /* Frosted ledger over the sky */
-.ledger{position:absolute;left:56px;top:470px;width:498px;padding:26px 28px 24px;border-radius:24px;
-  background:rgba(250,249,245,.72);backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);
+.ledger{position:absolute;left:56px;top:510px;width:580px;padding:30px 32px 28px;border-radius:24px;
+  background:rgba(250,249,245,.82);backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);
   border:1px solid rgba(255,255,255,.7);box-shadow:0 24px 48px -24px rgba(15,29,43,.45)}
-.ledger .eyebrow{color:#9A5E33;display:flex;align-items:center;gap:8px}
+.ledger .eyebrow{color:#9A5E33;font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px}
 .ledger .eyebrow i{width:7px;height:7px;background:#E3A06B;display:block}
-.big{margin-top:8px;font-size:62px;font-weight:600;letter-spacing:-.04em;line-height:1;color:#0F1D2B}
-.bar{margin-top:20px;height:10px;border-radius:99px;background:rgba(15,29,43,.1);overflow:hidden}
+.big{margin-top:10px;font-size:80px;font-weight:600;letter-spacing:-.04em;line-height:1;color:#0F1D2B}
+.bar{margin-top:22px;height:12px;border-radius:99px;background:rgba(15,29,43,.1);overflow:hidden}
 .bar span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#3A7BB9,#EDB893)}
-.barcap{margin-top:8px;display:flex;justify-content:space-between;font-size:13px;color:rgba(15,29,43,.6)}
+.barcap{margin-top:10px;display:flex;justify-content:space-between;font-size:15px;color:rgba(15,29,43,.6)}
 .barcap b{color:#0F1D2B;font-weight:600}
 .pair{margin-top:18px;padding-top:16px;border-top:1px solid rgba(15,29,43,.12);display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.pair .eyebrow{font-size:11px;color:rgba(15,29,43,.55)}
+.pair .eyebrow{font-size:12px;color:rgba(15,29,43,.55)}
 .pair .eyebrow i{display:none}
-.pair b{display:block;margin-top:4px;font-size:25px;font-weight:600;letter-spacing:-.02em}
+.pair b{display:block;margin-top:4px;font-size:31px;font-weight:600;letter-spacing:-.02em}
 .pair .raised b{color:#3A7BB9}
 
 /* Give band */
