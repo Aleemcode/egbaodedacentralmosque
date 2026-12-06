@@ -2,5 +2,9 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "installCommand": "cd website && npm install",
   "buildCommand": "cd website && npm run build",
-  "outputDirectory": "website/dist"
+  "outputDirectory": "website/dist",
+  "redirects": [
+    { "source": "/manage", "destination": "https://api.egbaodedacentralmosque.org/manage/", "permanent": false },
+    { "source": "/manage/:path*", "destination": "https://api.egbaodedacentralmosque.org/manage/:path*", "permanent": false }
+  ]
 }

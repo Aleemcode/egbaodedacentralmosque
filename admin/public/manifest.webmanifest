@@ -1,0 +1,22 @@
+{
+  "name": "Egba Odeda Central Mosque — Manage",
+  "short_name": "EOCM Manage",
+  "description": "Campaign admin: donations, pledges, gallery images and the ₦500M progress figures.",
+  "id": "/manage/",
+  "start_url": "/manage/",
+  "scope": "/manage/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0F1D2B",
+  "theme_color": "#0F1D2B",
+  "categories": ["productivity", "finance"],
+  "icons": [
+    { "src": "/manage/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/manage/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/manage/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Record a donation", "url": "/manage/donations?new=individual", "icons": [{ "src": "/manage/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Pledges", "url": "/manage/pledges", "icons": [{ "src": "/manage/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

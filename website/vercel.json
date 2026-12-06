@@ -3,5 +3,9 @@
   "framework": "vite",
   "installCommand": "npm install",
   "buildCommand": "npm run build",
-  "outputDirectory": "dist"
+  "outputDirectory": "dist",
+  "redirects": [
+    { "source": "/manage", "destination": "https://api.egbaodedacentralmosque.org/manage/", "permanent": false },
+    { "source": "/manage/:path*", "destination": "https://api.egbaodedacentralmosque.org/manage/:path*", "permanent": false }
+  ]
 }

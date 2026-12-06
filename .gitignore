@@ -5,3 +5,11 @@ website/dist/
 /tmp/
 .claude/
 *.tsbuildinfo
+workplan/
+
+# Local environment files
+.env
+.env.local
+.env.*.local
+
+.idea/

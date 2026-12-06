@@ -16,6 +16,8 @@ import {
 import campaignData from './data/campaign-data.json';
 import { Counter, Reveal, SectionMark } from './ui';
 import { FooterMark } from './FooterMark';
+import { useLiveImages, useLiveSummary } from './live';
+import { PledgeForm } from './PledgeForm';
 
 /* ------------------------------------------------------------------ */
 /* Content                                                             */
@@ -24,7 +26,7 @@ import { FooterMark } from './FooterMark';
 interface GalleryItem {
   id: string;
   title: string;
-  category: 'exterior' | 'interior';
+  category: 'exterior' | 'interior' | 'progress' | 'community';
   image: string;
   caption: string;
 }
@@ -146,6 +148,13 @@ const SITE_HOTSPOTS: MapHotspot[] = [
 
 const GIFT_PRESETS = [5000, 25000, 100000, 500000];
 
+const CATEGORY_LABELS: Record<string, string> = {
+  exterior: 'Exterior render',
+  interior: 'Interior concept',
+  progress: 'Construction progress',
+  community: 'Community',
+};
+
 const fmtNaira = (amount: number) => '₦' + Math.round(amount).toLocaleString('en-NG');
 const fmtShort = (amount: number) => {
   if (amount >= 1_000_000) return '₦' + (amount / 1_000_000).toLocaleString('en-NG', { maximumFractionDigits: 1 }) + 'M';
@@ -161,9 +170,28 @@ const TOTAL_SECTIONS = 7;
 /* ------------------------------------------------------------------ */
 
 export default function App() {
-  const target = campaignData.campaignTarget;
-  const received = campaignData.amountReceived;
-  const shortfall = Math.max(0, target - received);
+  /* Figures: bundled campaign-data.json first, then the live API (admin-managed) once it answers. */
+  const live = useLiveSummary();
+  const target = live?.target ?? campaignData.campaignTarget;
+  const received = live?.totalRaised ?? campaignData.amountReceived;
+  const shortfall = live?.outstanding ?? Math.max(0, target - received);
+  const lastUpdated = live?.lastUpdated ?? campaignData.lastUpdated;
+
+  /* Gallery: the admin's published images, or the built-in renders. */
+  const liveImages = useLiveImages();
+  const gallery: GalleryItem[] = useMemo(
+    () =>
+      liveImages
+        ? liveImages.map((g) => ({
+            id: g.id,
+            title: g.title,
+            category: g.category as GalleryItem['category'],
+            image: g.src,
+            caption: g.caption ?? '',
+          }))
+        : GALLERY_ITEMS,
+    [liveImages]
+  );
   const pct = Math.min(100, Math.max(0, (received / target) * 100));
   const barWidth = received > 0 ? Math.max(1.5, pct) : 0;
 
@@ -182,7 +210,7 @@ export default function App() {
   const [activeStage, setActiveStage] = useState(
     Math.max(0, campaignData.constructionMilestones.findIndex((m) => m.status === 'in_progress'))
   );
-  const [donateTab, setDonateTab] = useState<'ngn' | 'usd' | 'confirm'>('ngn');
+  const [donateTab, setDonateTab] = useState<'ngn' | 'usd' | 'pledge' | 'confirm'>('ngn');
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [donateInView, setDonateInView] = useState(false);
   const stripRef = useRef<HTMLDivElement | null>(null);
@@ -205,13 +233,13 @@ export default function App() {
     if (lightbox === null) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setLightbox(null);
-      if (e.key === 'ArrowRight') setLightbox((i) => (i === null ? i : (i + 1) % GALLERY_ITEMS.length));
+      if (e.key === 'ArrowRight') setLightbox((i) => (i === null ? i : (i + 1) % gallery.length));
       if (e.key === 'ArrowLeft')
-        setLightbox((i) => (i === null ? i : (i - 1 + GALLERY_ITEMS.length) % GALLERY_ITEMS.length));
+        setLightbox((i) => (i === null ? i : (i - 1 + gallery.length) % gallery.length));
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [lightbox]);
+  }, [lightbox, gallery.length]);
 
   /* Detect the rendered tour video */
   useEffect(() => {
@@ -479,7 +507,7 @@ export default function App() {
                   </div>
                   <div className="mt-3 flex justify-between gap-3">
                     <span className="eyebrow num text-paper/55">Still needed · {fmtNaira(shortfall)}</span>
-                    <span className="eyebrow text-paper/40">Updated {campaignData.lastUpdated}</span>
+                    <span className="eyebrow text-paper/40">Updated {lastUpdated}</span>
                   </div>
                 </div>
               </div>
@@ -753,7 +781,7 @@ export default function App() {
               <div className="mt-14">
                 <div className="mb-5 flex items-center justify-between">
                   <span className="eyebrow text-navy/55">
-                    {GALLERY_ITEMS.length} views · drag or scroll the photographs
+                    {gallery.length} views · drag or scroll the photographs
                   </span>
                   <div className="flex gap-2">
                     <button
@@ -778,7 +806,7 @@ export default function App() {
                   ref={stripRef}
                   className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 sm:-mx-8 sm:px-8"
                 >
-                  {GALLERY_ITEMS.map((g, i) => (
+                  {gallery.map((g, i) => (
                     <button
                       key={g.id}
                       type="button"
@@ -793,7 +821,7 @@ export default function App() {
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/10 to-transparent" />
                       <span className="eyebrow absolute left-4 top-4 rounded-full bg-ink/70 px-3 py-1.5 text-paper/85 backdrop-blur">
-                        {g.category === 'interior' ? 'Interior concept' : 'Exterior render'}
+                        {CATEGORY_LABELS[g.category] ?? 'Exterior render'}
                       </span>
                       <div className="absolute inset-x-0 bottom-0 p-5 text-paper">
                         <div className="eyebrow text-sand">{pad2(i + 1)}</div>
@@ -976,7 +1004,11 @@ export default function App() {
                       Clear
                     </button>
                   )}
-                  <a href="#donate" className="pill bg-navy px-6 py-3.5 text-[14px] text-paper hover:bg-ink-3">
+                  <a
+                    href="#donate"
+                    onClick={() => pledgeTotal > 0 && setDonateTab('pledge')}
+                    className="pill bg-navy px-6 py-3.5 text-[14px] text-paper hover:bg-ink-3"
+                  >
                     Give this pledge <ArrowRight className="h-4 w-4" />
                   </a>
                 </div>
@@ -1129,9 +1161,9 @@ export default function App() {
                   </p>
                 </Reveal>
 
-                {/* Mobile: three equal columns (label over currency). Desktop: one pill row. */}
+                {/* Mobile: four equal columns (label over currency). Desktop: one pill row. */}
                 <div
-                  className="mt-10 grid grid-cols-3 gap-1 rounded-2xl bg-white/[0.06] p-1 sm:inline-flex sm:gap-1.5 sm:rounded-full sm:p-1.5"
+                  className="mt-10 grid grid-cols-4 gap-1 rounded-2xl bg-white/[0.06] p-1 sm:inline-flex sm:gap-1.5 sm:rounded-full sm:p-1.5"
                   role="tablist"
                   aria-label="Ways to give"
                 >
@@ -1139,6 +1171,7 @@ export default function App() {
                     [
                       ['ngn', 'In Nigeria', 'NGN'],
                       ['usd', 'Diaspora', 'USD'],
+                      ['pledge', 'Pledge', 'Give later'],
                       ['confirm', 'Confirm', 'WhatsApp'],
                     ] as const
                   ).map(([id, label, sub]) => (
@@ -1148,7 +1181,7 @@ export default function App() {
                       role="tab"
                       aria-selected={donateTab === id}
                       onClick={() => setDonateTab(id)}
-                      className={`flex flex-col items-center justify-center rounded-xl px-2 py-2.5 text-center leading-tight transition sm:flex-row sm:gap-1.5 sm:rounded-full sm:px-5 ${
+                      className={`flex flex-col items-center justify-center rounded-xl px-1 py-2.5 text-center leading-tight transition sm:flex-row sm:gap-1.5 sm:rounded-full sm:px-5 ${
                         donateTab === id ? 'bg-paper text-ink' : 'text-paper/75 hover:bg-white/10'
                       }`}
                     >
@@ -1194,6 +1227,19 @@ export default function App() {
                   </div>
                 )}
 
+                {donateTab === 'pledge' && (
+                  <PledgeForm
+                    suggestedAmount={gift}
+                    items={selectedItems.map((x) => ({
+                      materialId: x.material.id,
+                      qty: x.qty,
+                      label: `${x.qty} × ${x.material.name}`,
+                      subtotal: x.subtotal,
+                    }))}
+                    contacts={campaignData.contacts}
+                  />
+                )}
+
                 {donateTab === 'confirm' && (
                   <div className="mt-6 rounded-[28px] bg-ink-2 p-6 ring-1 ring-white/10 sm:p-8">
                     <div className="eyebrow text-sand">Your message is ready</div>
@@ -1220,7 +1266,7 @@ export default function App() {
                   </div>
                 )}
 
-                {(pledgeTotal > 0 || donateTab !== 'confirm') && (
+                {donateTab !== 'pledge' && (pledgeTotal > 0 || donateTab !== 'confirm') && (
                   <p className="eyebrow mt-6 text-paper/50">
                     {pledgeTotal > 0
                       ? `Your material pledge: ${fmtNaira(pledgeTotal)}`
@@ -1462,11 +1508,11 @@ export default function App() {
           onClick={() => setLightbox(null)}
           role="dialog"
           aria-modal="true"
-          aria-label={GALLERY_ITEMS[lightbox].title}
+          aria-label={gallery[lightbox].title}
         >
           <div className="flex items-center justify-between px-5 py-4 sm:px-8">
             <span className="eyebrow text-paper/60">
-              {pad2(lightbox + 1)} / {pad2(GALLERY_ITEMS.length)}
+              {pad2(lightbox + 1)} / {pad2(gallery.length)}
             </span>
             <button
               type="button"
@@ -1479,13 +1525,13 @@ export default function App() {
           </div>
           <div className="relative flex flex-1 items-center justify-center px-4" onClick={(e) => e.stopPropagation()}>
             <img
-              src={GALLERY_ITEMS[lightbox].image}
-              alt={GALLERY_ITEMS[lightbox].title}
+              src={gallery[lightbox].image}
+              alt={gallery[lightbox].title}
               className="max-h-[72vh] max-w-full rounded-2xl object-contain"
             />
             <button
               type="button"
-              onClick={() => setLightbox((lightbox - 1 + GALLERY_ITEMS.length) % GALLERY_ITEMS.length)}
+              onClick={() => setLightbox((lightbox - 1 + gallery.length) % gallery.length)}
               className="absolute left-3 grid h-12 w-12 place-items-center rounded-full bg-ink/70 ring-1 ring-white/20 hover:bg-ink sm:left-8"
               aria-label="Previous"
             >
@@ -1493,7 +1539,7 @@ export default function App() {
             </button>
             <button
               type="button"
-              onClick={() => setLightbox((lightbox + 1) % GALLERY_ITEMS.length)}
+              onClick={() => setLightbox((lightbox + 1) % gallery.length)}
               className="absolute right-3 grid h-12 w-12 place-items-center rounded-full bg-ink/70 ring-1 ring-white/20 hover:bg-ink sm:right-8"
               aria-label="Next"
             >
@@ -1501,8 +1547,8 @@ export default function App() {
             </button>
           </div>
           <div className="px-5 pb-8 pt-4 text-center sm:px-8" onClick={(e) => e.stopPropagation()}>
-            <div className="display text-[28px]">{GALLERY_ITEMS[lightbox].title}</div>
-            <p className="mt-1 text-[14px] font-light text-paper/65">{GALLERY_ITEMS[lightbox].caption}</p>
+            <div className="display text-[28px]">{gallery[lightbox].title}</div>
+            <p className="mt-1 text-[14px] font-light text-paper/65">{gallery[lightbox].caption}</p>
           </div>
         </div>
       )}
