@@ -1,5 +1,5 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { ArrowRight, ArrowUpRight, Check, Loader2 } from 'lucide-react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { ArrowRight, ArrowUpRight, Check, Loader2, X } from 'lucide-react';
 import { submitPledge } from './live';
 
 const fmtNaira = (n: number) => '₦' + Math.round(n).toLocaleString('en-NG');
@@ -19,11 +19,20 @@ export function PledgeForm({
   suggestedAmount,
   items,
   contacts,
+  focusSignal = 0,
+  onSubmitted,
 }: {
   suggestedAmount: number;
   items: PledgeItemChoice[];
   contacts: { role: string; display: string; whatsapp: string }[];
+  /** Bump to scroll the form into view and put the cursor in the name field. */
+  focusSignal?: number;
+  /** Called when the person closes the thank-you modal (e.g. to clear the chosen materials). */
+  onSubmitted?: () => void;
 }) {
+  const formRef = useRef<HTMLFormElement>(null);
+  const nameRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const itemsTotal = items.reduce((s, i) => s + i.subtotal, 0);
   const useItems = itemsTotal > 0;
   const [name, setName] = useState('');
@@ -35,8 +44,29 @@ export function PledgeForm({
   const [honeypot, setHoneypot] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState<{ amount: number; name: string } | null>(null);
+  const [done, setDone] = useState<{ amount: number; firstName: string; fullName: string } | null>(null);
   const [touchedAmount, setTouchedAmount] = useState(false);
+
+  useEffect(() => {
+    if (!focusSignal) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    formRef.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    nameRef.current?.focus({ preventScroll: true });
+  }, [focusSignal]);
+
+  // The thank-you modal: native <dialog> gives focus trapping and Esc for free.
+  useEffect(() => {
+    const d = dialogRef.current;
+    if (!d) return;
+    if (done && !d.open) d.showModal();
+    if (!done && d.open) d.close();
+    document.body.style.overflow = done ? 'hidden' : '';
+  }, [done]);
+
+  const closeThanks = () => {
+    setDone(null);
+    onSubmitted?.();
+  };
 
   // Follow the gift picker above until the person types their own amount.
   useEffect(() => {
@@ -64,56 +94,33 @@ export function PledgeForm({
     });
     setBusy(false);
     if (!result.ok) return setError(result.error);
-    setDone({ amount: result.amount, name: name.split(' ')[0] });
+    setDone({ amount: result.amount, firstName: name.trim().split(/\s+/)[0], fullName: name.trim() });
+    // Fresh form for whoever pledges next on this device.
+    setName('');
+    setPhone('');
+    setEmail('');
+    setMessage('');
+    setConsent(false);
+    setTouchedAmount(false);
   };
 
-  if (done) {
-    const text = `Assalamu Alaikum, I just pledged ${fmtNaira(done.amount)} on the Egba Odeda Central Mosque website. My name is ${name}.`;
-    return (
-      <div className="mt-6 rounded-[28px] bg-ink-2 p-6 ring-1 ring-sand/30 sm:p-8" role="status">
-        <div className="grid h-12 w-12 place-items-center rounded-full bg-sand text-ink">
-          <Check className="h-6 w-6" />
-        </div>
-        <div className="display mt-5 text-[32px] leading-tight">
-          Jazakallahu khairan, <em className="text-sand">{done.name}.</em>
-        </div>
-        <p className="mt-3 max-w-lg text-[15px] font-light leading-relaxed text-paper/70">
-          Your pledge of <span className="num font-medium text-paper">{fmtNaira(done.amount)}</span> has reached the building committee.
-          They'll be in touch. When you're ready, transfer to the Zenith Bank account above, then confirm on WhatsApp.
-        </p>
-        <div className="mt-6 flex flex-wrap gap-2">
-          {contacts.slice(0, 1).map((c) => (
-            <a
-              key={c.whatsapp}
-              href={`https://wa.me/${c.whatsapp}?text=${encodeURIComponent(text)}`}
-              target="_blank"
-              rel="noreferrer"
-              className="pill bg-gold px-5 py-3 text-[14px] text-ink hover:bg-sand"
-            >
-              Message the committee <ArrowUpRight className="h-4 w-4" />
-            </a>
-          ))}
-          <button
-            type="button"
-            className="pill px-5 py-3 text-[14px] ring-1 ring-white/25 hover:bg-white/10"
-            onClick={() => {
-              setDone(null);
-              setMessage('');
-            }}
-          >
-            Make another pledge
-          </button>
-        </div>
-      </div>
-    );
-  }
+  const waText = done
+    ? `Assalamu Alaikum, I just pledged ${fmtNaira(done.amount)} on the Egba Odeda Central Mosque website. My name is ${done.fullName}.`
+    : '';
 
   const input =
     'w-full rounded-2xl bg-ink px-4 py-3.5 text-[15px] text-paper ring-1 ring-white/12 placeholder:text-paper/35 focus:outline-none focus:ring-2 focus:ring-sand';
   const label = 'eyebrow mb-2 block text-paper/55';
 
   return (
-    <form onSubmit={submit} className="mt-6 rounded-[28px] bg-ink-2 p-6 ring-1 ring-white/10 sm:p-8" noValidate>
+    <>
+    <form
+      ref={formRef}
+      id="pledge-form"
+      onSubmit={submit}
+      className="mt-6 scroll-mt-28 rounded-[28px] bg-ink-2 p-6 ring-1 ring-white/10 sm:p-8"
+      noValidate
+    >
       <div className="eyebrow text-sand">Pledge now, give when you can</div>
       <p className="mt-3 max-w-lg text-[15px] font-light leading-relaxed text-paper/65">
         Tell the committee what you intend to give. Nothing is charged here. They'll follow up, and you transfer when ready.
@@ -124,7 +131,7 @@ export function PledgeForm({
           <label htmlFor="pl-name" className={label}>
             Your name
           </label>
-          <input id="pl-name" className={input} value={name} onChange={(e) => setName(e.target.value)} required maxLength={160} autoComplete="name" />
+          <input id="pl-name" ref={nameRef} className={input} value={name} onChange={(e) => setName(e.target.value)} required maxLength={160} autoComplete="name" />
         </div>
         <div>
           <label htmlFor="pl-phone" className={label}>
@@ -207,5 +214,66 @@ export function PledgeForm({
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <>Send my pledge <ArrowRight className="h-4 w-4" /></>}
       </button>
     </form>
+
+    <dialog
+      ref={dialogRef}
+      aria-labelledby="pledge-thanks-title"
+      aria-describedby="pledge-thanks-body"
+      onCancel={(e) => {
+        e.preventDefault();
+        closeThanks();
+      }}
+      onClick={(e) => {
+        if (e.target === dialogRef.current) closeThanks();
+      }}
+      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-[28px] bg-ink-2 p-0 text-paper shadow-[0_30px_80px_rgba(0,0,0,0.5)] ring-1 ring-sand/30 backdrop:bg-ink/80 backdrop:backdrop-blur-sm"
+    >
+      {done && (
+        <div className="relative p-7 sm:p-8">
+          <button
+            type="button"
+            onClick={closeThanks}
+            className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full ring-1 ring-white/20 hover:bg-white/10"
+            aria-label="Close"
+          >
+            <X className="h-4 w-4" />
+          </button>
+          <div className="grid h-12 w-12 place-items-center rounded-full bg-sand text-ink">
+            <Check className="h-6 w-6" />
+          </div>
+          <h3 id="pledge-thanks-title" className="display mt-5 text-[30px] leading-tight">
+            Jazakallahu khairan, <em className="text-sand">{done.firstName}.</em>
+          </h3>
+          <div id="pledge-thanks-body" className="mt-3 space-y-3 text-[15px] font-light leading-relaxed text-paper/75">
+            <p>
+              Your pledge of <span className="num font-medium text-paper">{fmtNaira(done.amount)}</span> has been received.
+            </p>
+            <p className="rounded-2xl bg-ink p-4 text-paper/85 ring-1 ring-white/10">
+              A member of the building committee will reach out to you shortly to arrange your gift.
+            </p>
+            <p className="text-[14px] text-paper/55">
+              Ready sooner? Transfer to the Zenith Bank account on this page, then confirm on WhatsApp.
+            </p>
+          </div>
+          <div className="mt-6 flex flex-wrap gap-2">
+            <button type="button" onClick={closeThanks} className="pill bg-gold px-5 py-3 text-[14px] text-ink hover:bg-sand" autoFocus>
+              Done
+            </button>
+            {contacts.slice(0, 1).map((c) => (
+              <a
+                key={c.whatsapp}
+                href={`https://wa.me/${c.whatsapp}?text=${encodeURIComponent(waText)}`}
+                target="_blank"
+                rel="noreferrer"
+                className="pill px-5 py-3 text-[14px] ring-1 ring-white/25 hover:bg-white/10"
+              >
+                Message the committee <ArrowUpRight className="h-4 w-4" />
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+    </dialog>
+    </>
   );
 }

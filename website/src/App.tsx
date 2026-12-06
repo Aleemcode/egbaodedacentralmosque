@@ -213,6 +213,13 @@ export default function App() {
   const [donateTab, setDonateTab] = useState<'ngn' | 'usd' | 'pledge' | 'confirm'>('ngn');
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [donateInView, setDonateInView] = useState(false);
+  /** Bumped to make the pledge form scroll into view and focus its first field. */
+  const [pledgeFocus, setPledgeFocus] = useState(0);
+  const openPledgeForm = (e?: { preventDefault: () => void }) => {
+    e?.preventDefault();
+    setDonateTab('pledge');
+    setPledgeFocus((n) => n + 1);
+  };
   const stripRef = useRef<HTMLDivElement | null>(null);
 
   /* Nav background on scroll */
@@ -1005,8 +1012,8 @@ export default function App() {
                     </button>
                   )}
                   <a
-                    href="#donate"
-                    onClick={() => pledgeTotal > 0 && setDonateTab('pledge')}
+                    href="#pledge-form"
+                    onClick={openPledgeForm}
                     className="pill bg-navy px-6 py-3.5 text-[14px] text-paper hover:bg-ink-3"
                   >
                     Give this pledge <ArrowRight className="h-4 w-4" />
@@ -1237,6 +1244,8 @@ export default function App() {
                       subtotal: x.subtotal,
                     }))}
                     contacts={campaignData.contacts}
+                    focusSignal={pledgeFocus}
+                    onSubmitted={() => setQuantities({})}
                   />
                 )}
 
@@ -1495,7 +1504,7 @@ export default function App() {
             <div className="eyebrow text-ink/55">Your pledge</div>
             <div className="display num truncate text-[22px] leading-tight">{fmtNaira(pledgeTotal)}</div>
           </div>
-          <a href="#donate" className="pill shrink-0 bg-ink px-5 py-3 text-[14px] text-paper hover:bg-ink-3">
+          <a href="#pledge-form" onClick={openPledgeForm} className="pill shrink-0 bg-ink px-5 py-3 text-[14px] text-paper hover:bg-ink-3">
             Give <ArrowRight className="h-4 w-4" />
           </a>
         </div>
