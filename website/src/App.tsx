@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import campaignData from './data/campaign-data.json';
 import { Counter, Reveal, SectionMark } from './ui';
+import { FooterMark } from './FooterMark';
 
 /* ------------------------------------------------------------------ */
 /* Content                                                             */
@@ -1421,13 +1422,8 @@ export default function App() {
           </div>
         </div>
 
-        <div className="mx-auto max-w-[1360px] px-5 sm:px-8">
-          <div
-            className="display select-none whitespace-nowrap pb-[0.12em] pt-16 text-[clamp(4.5rem,17vw,16rem)] leading-[0.9] text-paper"
-            aria-hidden
-          >
-            Egba <em className="text-sand">Odeda</em>
-          </div>
+        <div className="mx-auto max-w-[1360px] px-5 pt-20 sm:px-8 lg:pt-24">
+          <FooterMark />
         </div>
         <div className="mx-auto flex max-w-[1360px] flex-col justify-between gap-2 border-t border-line-dark px-5 py-6 sm:flex-row sm:px-8">
           <span className="eyebrow text-paper/45">© {new Date().getFullYear()} Egba Odeda Central Mosque Project</span>
