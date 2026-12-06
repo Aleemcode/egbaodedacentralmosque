@@ -1129,25 +1129,34 @@ export default function App() {
                   </p>
                 </Reveal>
 
-                <div className="mt-10 flex flex-wrap gap-1.5 rounded-full bg-white/[0.06] p-1.5 sm:inline-flex" role="tablist" aria-label="Ways to give">
+                {/* Mobile: three equal columns (label over currency). Desktop: one pill row. */}
+                <div
+                  className="mt-10 grid grid-cols-3 gap-1 rounded-2xl bg-white/[0.06] p-1 sm:inline-flex sm:gap-1.5 sm:rounded-full sm:p-1.5"
+                  role="tablist"
+                  aria-label="Ways to give"
+                >
                   {(
                     [
-                      ['ngn', 'In Nigeria · NGN'],
-                      ['usd', 'Diaspora · USD'],
-                      ['confirm', 'Confirm on WhatsApp'],
+                      ['ngn', 'In Nigeria', 'NGN'],
+                      ['usd', 'Diaspora', 'USD'],
+                      ['confirm', 'Confirm', 'WhatsApp'],
                     ] as const
-                  ).map(([id, label]) => (
+                  ).map(([id, label, sub]) => (
                     <button
                       key={id}
                       type="button"
                       role="tab"
                       aria-selected={donateTab === id}
                       onClick={() => setDonateTab(id)}
-                      className={`rounded-full px-4 py-2.5 text-[14px] transition sm:px-5 ${
+                      className={`flex flex-col items-center justify-center rounded-xl px-2 py-2.5 text-center leading-tight transition sm:flex-row sm:gap-1.5 sm:rounded-full sm:px-5 ${
                         donateTab === id ? 'bg-paper text-ink' : 'text-paper/75 hover:bg-white/10'
                       }`}
                     >
-                      {label}
+                      <span className="text-[14px]">{label}</span>
+                      <span className={`text-[12px] sm:text-[14px] ${donateTab === id ? 'text-ink/60' : 'text-paper/50'}`}>
+                        <span className="hidden sm:inline">· </span>
+                        {sub}
+                      </span>
                     </button>
                   ))}
                 </div>
