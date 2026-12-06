@@ -1,6 +1,7 @@
 import React from 'react';
 import { Composition } from 'remotion';
 import { MosqueTour, MosqueTourProps } from './MosqueTour';
+import { LogoConcept, LOGO_CONCEPT_DURATION } from './LogoConcept';
 
 // 135 + 165 + 180 + 150 + 180 + 180 + 210 + 345 - (7 * 15) = 1440 frames (48s @ 30fps)
 const DURATION_IN_FRAMES = 1440;
@@ -26,6 +27,14 @@ export const RemotionRoot: React.FC = () => {
         width={1080}
         height={1920}
         defaultProps={{ orientation: 'vertical' }}
+      />
+      <Composition
+        id="LogoConcept"
+        component={LogoConcept}
+        durationInFrames={LOGO_CONCEPT_DURATION}
+        fps={FPS}
+        width={1920}
+        height={1080}
       />
     </>
   );

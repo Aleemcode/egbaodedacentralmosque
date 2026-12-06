@@ -1,28 +1,119 @@
 @import "tailwindcss";
+@import "@fontsource/outfit/300.css";
 @import "@fontsource/outfit/400.css";
 @import "@fontsource/outfit/500.css";
 @import "@fontsource/outfit/600.css";
 @import "@fontsource/outfit/700.css";
-@import "@fontsource/outfit/800.css";
 
-:root {
-  --brand-navy: #0F1D2B;
-  --brand-blue: #3A7BB9;
-  --brand-steel: #4D7398;
-  --brand-sand: #EDB893;
-  --brand-ivory: #FAF9F5;
+/*
+ * Design tokens — the logo palette (brand guide) pushed into an editorial,
+ * dark/cream rhythm: deep midnight ink, warm cream paper, sand-gold accent.
+ */
+@theme {
+  --color-ink: #0b1622;
+  --color-ink-2: #12212f;
+  --color-ink-3: #1b2d3e;
+  --color-navy: #0f1d2b;
+  --color-cream: #f4efe6;
+  --color-paper: #faf9f5;
+  --color-sand: #edb893;
+  --color-gold: #e3a06b;
+  --color-gold-deep: #9a5e33;
+  --color-blue: #3a7bb9;
+  --color-steel: #4d7398;
+  --color-mute: #8e9aa6;
+  --color-line-dark: rgb(250 249 245 / 0.12);
+  --color-line-light: rgb(15 29 43 / 0.12);
+
+  --font-display: "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 88px;
+  }
   html,
   body {
-    font-family: "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    background-color: #FAF9F5;
-    color: #0F1D2B;
+    font-family: var(--font-sans);
+    background-color: var(--color-ink);
+    color: var(--color-paper);
     overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: var(--color-sand);
+    color: var(--color-ink);
   }
 }
 
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
+@layer components {
+  /* Brand rule: Outfit only. Headlines are SemiBold with tight tracking;
+     the emphasised phrase drops to Light in sand instead of an italic. */
+  .display {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1;
+  }
+  .display em {
+    font-style: normal;
+    font-weight: 300;
+    letter-spacing: -0.04em;
+  }
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    font-weight: 500;
+    transition: background-color 200ms, color 200ms, border-color 200ms, transform 200ms;
+  }
+  .pill:active {
+    transform: scale(0.98);
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+}
+
+/* Scroll reveal */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 900ms cubic-bezier(0.2, 0.7, 0.2, 1), transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--d, 0ms);
+}
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes slow-zoom {
+  from { transform: scale(1.08); }
+  to { transform: scale(1); }
+}
+.hero-img {
+  animation: slow-zoom 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .hero-img { animation: none; }
 }

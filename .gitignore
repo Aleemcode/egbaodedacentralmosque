@@ -3,3 +3,5 @@ website/dist/
 .DS_Store
 *.log
 /tmp/
+.claude/
+*.tsbuildinfo

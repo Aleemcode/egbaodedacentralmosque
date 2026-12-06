@@ -8,7 +8,9 @@
     "studio": "node scripts/sync-assets.mjs && remotion studio",
     "render:landscape": "node scripts/sync-assets.mjs && remotion render MosqueTourLandscape output/egba-odeda-virtual-tour-16x9.mp4 --codec=h264 --pixel-format=yuv420p --crf=24",
     "render:vertical": "node scripts/sync-assets.mjs && remotion render MosqueTourVertical output/egba-odeda-whatsapp-reel-9x16.mp4 --codec=h264 --pixel-format=yuv420p --crf=24",
-    "render:all": "npm run render:landscape && npm run render:vertical"
+    "render:all": "npm run render:landscape && npm run render:vertical",
+    "render:logo-concept": "node scripts/sync-assets.mjs && node scripts/build-logo-sfx.mjs && remotion render LogoConcept output/egba-odeda-logo-concept-16x9.mp4 --codec=h264 --pixel-format=yuv420p --crf=20 --audio-codec=aac --audio-bitrate=192k",
+    "sfx:logo-concept": "node scripts/build-logo-sfx.mjs"
   },
   "dependencies": {
     "@remotion/cli": "^4.0.0",
