@@ -1068,13 +1068,19 @@ export default function App() {
                       >
                         <span className="flex items-center justify-between gap-2">
                           <span className={`eyebrow ${active ? 'text-sand' : 'text-navy/50'}`}>{s.phase}</span>
-                          {s.status === 'in_progress' ? (
-                            <span className={`eyebrow rounded-full px-2 py-0.5 text-[10px] ${active ? 'bg-sand text-ink' : 'bg-navy text-sand'}`}>
-                              Now
-                            </span>
-                          ) : (
-                            <ArrowRight className={`h-3.5 w-3.5 transition ${active ? 'text-sand' : 'text-navy/30 group-hover:translate-x-0.5 group-hover:text-navy'}`} />
-                          )}
+                          <span className="flex items-center gap-2">
+                            {s.status === 'in_progress' && (
+                              <span className={`eyebrow rounded-full px-2 py-0.5 text-[10px] ${active ? 'bg-sand text-ink' : 'bg-navy text-sand'}`}>
+                                Now
+                              </span>
+                            )}
+                            <ArrowRight
+                              aria-hidden
+                              className={`h-3.5 w-3.5 transition duration-300 ${
+                                active ? 'rotate-90 text-sand' : 'text-navy/30 group-hover:translate-x-0.5 group-hover:text-navy'
+                              }`}
+                            />
+                          </span>
                         </span>
                         <span className={`mt-2 line-clamp-2 min-h-[2.6em] text-[15px] font-medium leading-snug ${active ? '' : 'text-navy/80'}`}>
                           {s.title.split(',')[0]}
