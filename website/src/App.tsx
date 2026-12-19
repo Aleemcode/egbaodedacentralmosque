@@ -7,17 +7,15 @@ import {
   ChevronRight,
   Copy,
   Download,
-  Minus,
   Phone,
   Play,
-  Plus,
   X,
 } from 'lucide-react';
 import campaignData from './data/campaign-data.json';
 import { Counter, Reveal, SectionMark } from './ui';
 import { FooterMark } from './FooterMark';
 import { useLiveImages, useLiveSummary } from './live';
-import { PledgeForm } from './PledgeForm';
+import { PledgePanel, type PledgeMode } from './PledgePanel';
 
 /* ------------------------------------------------------------------ */
 /* Content                                                             */
@@ -164,6 +162,9 @@ const fmtShort = (amount: number) => {
 const pad2 = (n: number) => String(n).padStart(2, '0');
 
 const TOTAL_SECTIONS = 7;
+const STAGE_DWELL_MS = 5000;
+const PROSPECTUS_URL = '/downloads/egba-odeda-central-mosque-prospectus.pdf';
+const PROSPECTUS_FILE = 'Egba-Odeda-Central-Mosque-Prospectus.pdf';
 
 /* ------------------------------------------------------------------ */
 /* App                                                                 */
@@ -196,7 +197,7 @@ export default function App() {
   const barWidth = received > 0 ? Math.max(1.5, pct) : 0;
 
   const ngnAccount = campaignData.bankAccounts.find((b) => b.currency === 'NGN')!;
-  const usdAccount = campaignData.bankAccounts.find((b) => b.currency === 'USD')!;
+  const giveOnline = campaignData.internationalGiving;
 
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -210,17 +211,49 @@ export default function App() {
   const [activeStage, setActiveStage] = useState(
     Math.max(0, campaignData.constructionMilestones.findIndex((m) => m.status === 'in_progress'))
   );
-  const [donateTab, setDonateTab] = useState<'ngn' | 'usd' | 'pledge' | 'confirm'>('ngn');
+  const [donateTab, setDonateTab] = useState<'ngn' | 'diaspora' | 'confirm'>('ngn');
+  const [pledgeMode, setPledgeMode] = useState<PledgeMode>('materials');
+  const [pledgeAmount, setPledgeAmount] = useState<number>(25000);
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [donateInView, setDonateInView] = useState(false);
+  const [pledgeInView, setPledgeInView] = useState(false);
   /** Bumped to make the pledge form scroll into view and focus its first field. */
   const [pledgeFocus, setPledgeFocus] = useState(0);
   const openPledgeForm = (e?: { preventDefault: () => void }) => {
     e?.preventDefault();
-    setDonateTab('pledge');
     setPledgeFocus((n) => n + 1);
   };
   const stripRef = useRef<HTMLDivElement | null>(null);
+
+  /* Stages: play through on their own while on screen, until someone picks one. */
+  const stagesRef = useRef<HTMLDivElement | null>(null);
+  const [stagesAutoplay, setStagesAutoplay] = useState(
+    () => typeof window === 'undefined' || !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+  const [stagesHover, setStagesHover] = useState(false);
+  const stageListRef = useRef<HTMLOListElement | null>(null);
+  const [stagesInView, setStagesInView] = useState(false);
+  useEffect(() => {
+    const el = stagesRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setStagesInView(e.isIntersecting), { threshold: 0.4 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!stagesAutoplay || stagesHover || !stagesInView) return;
+    const t = window.setTimeout(
+      () => setActiveStage((i) => (i + 1) % campaignData.constructionMilestones.length),
+      STAGE_DWELL_MS
+    );
+    return () => window.clearTimeout(t);
+  }, [stagesAutoplay, stagesHover, stagesInView, activeStage]);
+  /* Phones: the stage cards scroll sideways, so keep the active one in view (horizontally only). */
+  useEffect(() => {
+    const list = stageListRef.current;
+    const card = list?.children[activeStage] as HTMLElement | undefined;
+    if (!list || !card || list.scrollWidth <= list.clientWidth) return;
+    list.scrollTo({ left: card.offsetLeft - 20, behavior: 'smooth' });
+  }, [activeStage]);
 
   /* Nav background on scroll */
   useEffect(() => {
@@ -258,11 +291,11 @@ export default function App() {
       .catch(() => setHasTourVideo(false));
   }, []);
 
-  /* Hide the floating pledge bar while the donate section is on screen */
+  /* Hide the floating pledge bar while the pledge form itself is on screen */
   useEffect(() => {
-    const el = document.getElementById('donate');
+    const el = document.getElementById('pledge-form');
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => setDonateInView(e.isIntersecting), { threshold: 0.05 });
+    const io = new IntersectionObserver(([e]) => setPledgeInView(e.isIntersecting), { threshold: 0.1 });
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -299,10 +332,7 @@ export default function App() {
     }
   };
 
-  const adjustMaterial = (id: string, delta: number) =>
-    setQuantities((prev) => ({ ...prev, [id]: Math.max(0, (prev[id] || 0) + delta) }));
-  const setMaterialQty = (id: string, qty: number) =>
-    setQuantities((prev) => ({ ...prev, [id]: prev[id] === qty ? 0 : Math.max(0, qty) }));
+  const setMaterialQty = (id: string, qty: number) => setQuantities((prev) => ({ ...prev, [id]: Math.max(0, qty) }));
 
   const scrollStrip = (dir: 1 | -1) => {
     const el = stripRef.current;
@@ -313,13 +343,13 @@ export default function App() {
   const navLinks = [
     { href: '#complex', label: 'The Complex' },
     { href: '#tour', label: 'Virtual Tour' },
-    { href: '#materials', label: 'Sponsor' },
+    { href: '#materials', label: 'Pledge' },
     { href: '#stages', label: 'Stages' },
     { href: '#visit', label: 'Visit' },
   ];
 
   const shareWhatsAppUrl = `https://wa.me/?text=${encodeURIComponent(
-    `Build a House of Allah! Support the ₦500M Egba Odeda Central Mosque Complex (Orile Emere, Odeda LGA, Ogun State).\nZenith Bank PLC (EGBA ODEDA CENTRAL MOSQUE PROJECT): 1312913910 (NGN) | 5076230045 (USD)\nSponsor from ₦1,000 & explore 3D renders: ${campaignData.websiteUrl}`
+    `Build a House of Allah! Support the ₦500M Egba Odeda Central Mosque Complex (Orile Emere, Odeda LGA, Ogun State).\nZenith Bank PLC (EGBA ODEDA CENTRAL MOSQUE PROJECT): ${ngnAccount.accountNumber} (NGN)\nDiaspora, give by card on LaunchGood: ${giveOnline.url}\nSponsor from ₦1,000 & explore 3D renders: ${campaignData.websiteUrl}`
   )}`;
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
     'Orile Emere Abeokuta Ibadan Road Odeda Ogun State Nigeria'
@@ -328,6 +358,7 @@ export default function App() {
   const facilities = campaignData.facilities;
   const stages = campaignData.constructionMilestones;
   const stage = stages[activeStage];
+  const maxAllocation = Math.max(...stages.map((x) => x.allocation));
 
   return (
     <div className="min-h-screen bg-ink text-paper">
@@ -362,6 +393,13 @@ export default function App() {
           </nav>
 
           <div className="flex items-center gap-2">
+            <a
+              href={PROSPECTUS_URL}
+              download={PROSPECTUS_FILE}
+              className="pill hidden px-4 py-2.5 text-[14px] text-paper ring-1 ring-white/30 hover:bg-white/10 sm:inline-flex"
+            >
+              <Download className="h-4 w-4" /> Prospectus
+            </a>
             <a href="#donate" className="pill bg-paper px-5 py-2.5 text-[14px] text-ink hover:bg-sand">
               Donate <ArrowRight className="h-4 w-4" />
             </a>
@@ -407,6 +445,14 @@ export default function App() {
               </a>
             ))}
           </nav>
+          <a
+            href={PROSPECTUS_URL}
+            download={PROSPECTUS_FILE}
+            onClick={() => setMenuOpen(false)}
+            className="pill mt-8 justify-center bg-gold px-6 py-4 text-[15px] text-ink"
+          >
+            <Download className="h-4 w-4" /> Download the project prospectus
+          </a>
           <div className="mt-auto eyebrow text-paper/50">
             {campaignData.contacts[0].display} · {campaignData.websiteDomain}
           </div>
@@ -459,6 +505,13 @@ export default function App() {
                     Sponsor a block from ₦1,000
                   </a>
                 </div>
+                <a
+                  href={PROSPECTUS_URL}
+                  download={PROSPECTUS_FILE}
+                  className="mt-5 inline-flex items-center gap-2 text-[14px] text-paper/75 underline decoration-white/30 underline-offset-4 hover:text-sand hover:decoration-sand"
+                >
+                  <Download className="h-4 w-4" /> Download the project prospectus (PDF, 8 pages)
+                </a>
               </Reveal>
             </div>
 
@@ -535,7 +588,7 @@ export default function App() {
 
         {/* ============================ 01 · INTRO / STATS ============================ */}
         <section id="complex" className="bg-cream text-navy">
-          <div className="mx-auto max-w-[1360px] px-5 py-24 sm:px-8 lg:py-36">
+          <div className="mx-auto max-w-[1360px] px-5 py-20 sm:px-8 lg:py-28">
             <Reveal>
               <SectionMark index={1} total={TOTAL_SECTIONS} label="Why this mosque" tone="light" />
             </Reveal>
@@ -554,7 +607,7 @@ export default function App() {
               </p>
             </Reveal>
 
-            <div className="mt-20 grid grid-cols-2 gap-x-6 gap-y-12 border-t border-line-light pt-10 md:grid-cols-4">
+            <div className="mt-14 grid grid-cols-2 gap-x-6 gap-y-10 border-t border-line-light pt-8 md:grid-cols-4">
               {[
                 { v: target / 1_000_000, f: (n: number) => '₦' + Math.round(n) + 'M', l: 'Campaign target' },
                 { v: 4, f: (n: number) => String(Math.round(n)), l: 'Buildings, one site' },
@@ -569,22 +622,48 @@ export default function App() {
                 </Reveal>
               ))}
             </div>
+
+            <Reveal>
+              <a
+                href={PROSPECTUS_URL}
+                download={PROSPECTUS_FILE}
+                className="group mt-14 flex flex-col gap-6 overflow-hidden rounded-[28px] bg-navy p-5 text-paper transition hover:bg-ink-3 sm:flex-row sm:items-center sm:p-6"
+              >
+                <img
+                  src="/downloads/prospectus-cover.png"
+                  alt="Cover of the project prospectus"
+                  className="h-40 w-auto shrink-0 self-start rounded-xl shadow-[0_18px_40px_-12px_rgba(0,0,0,0.6)] transition duration-500 group-hover:-rotate-2 sm:h-36"
+                  loading="lazy"
+                />
+                <div className="flex-1">
+                  <div className="eyebrow text-sand">Project prospectus · PDF · 8 pages</div>
+                  <div className="display mt-2 text-[clamp(1.6rem,2.6vw,2.4rem)] leading-tight">
+                    The whole project, <em className="text-sand">in one document.</em>
+                  </div>
+                  <p className="mt-2 max-w-xl text-[15px] font-light text-paper/65">
+                    The buildings, the budget by stage, the material price list and every way to give. Read it, print it,
+                    or share it with your family and community.
+                  </p>
+                </div>
+                <span className="pill shrink-0 self-start bg-gold px-6 py-3.5 text-[15px] text-ink group-hover:bg-sand sm:self-center">
+                  <Download className="h-4 w-4" /> Download
+                </span>
+              </a>
+            </Reveal>
           </div>
         </section>
 
         {/* ============================ 02 · FACILITIES ============================ */}
         <section className="bg-ink">
-          <div className="mx-auto max-w-[1360px] px-5 py-24 sm:px-8 lg:py-32">
+          <div className="mx-auto max-w-[1360px] px-5 py-20 sm:px-8 lg:py-24">
             <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
               <div>
                 <Reveal>
                   <SectionMark index={2} total={TOTAL_SECTIONS} label="The complex" />
                 </Reveal>
                 <Reveal delay={100}>
-                  <h2 className="display mt-7 text-[clamp(2.8rem,6vw,5.6rem)]">
-                    Four buildings,
-                    <br />
-                    <em className="text-sand">one purpose.</em>
+                  <h2 className="display mt-6 text-[clamp(2.4rem,4.6vw,4.4rem)]">
+                    Four buildings, <em className="text-sand">one purpose.</em>
                   </h2>
                 </Reveal>
               </div>
@@ -596,7 +675,7 @@ export default function App() {
               </Reveal>
             </div>
 
-            <div className="mt-16 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
+            <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
               <ol className="lg:col-span-6">
                 {facilities.map((f, i) => {
                   const active = i === activeFacility;
@@ -669,17 +748,15 @@ export default function App() {
 
         {/* ============================ 03 · VIRTUAL TOUR ============================ */}
         <section id="tour" className="bg-cream text-navy">
-          <div className="mx-auto max-w-[1360px] px-5 py-24 sm:px-8 lg:py-32">
+          <div className="mx-auto max-w-[1360px] px-5 py-20 sm:px-8 lg:py-24">
             <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
               <div>
                 <Reveal>
                   <SectionMark index={3} total={TOTAL_SECTIONS} label="Virtual tour" tone="light" />
                 </Reveal>
                 <Reveal delay={100}>
-                  <h2 className="display mt-7 text-[clamp(2.8rem,6vw,5.6rem)]">
-                    Walk the site
-                    <br />
-                    <em className="text-gold-deep">before it stands.</em>
+                  <h2 className="display mt-6 text-[clamp(2.4rem,4.6vw,4.4rem)]">
+                    Walk the site <em className="text-gold-deep">before it stands.</em>
                   </h2>
                 </Reveal>
               </div>
@@ -710,12 +787,12 @@ export default function App() {
             </div>
 
             {tourTab === 'map' && (
-              <div className="mt-14 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
+              <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
                 <div className="relative overflow-hidden rounded-[28px] bg-navy lg:col-span-7">
                   <img
                     src="/renders/05-aerial-site-masterplan.webp"
                     alt="Aerial masterplan of the complex"
-                    className="aspect-square w-full object-cover sm:aspect-[5/4]"
+                    className="aspect-square w-full object-cover sm:aspect-[16/11]"
                     loading="lazy"
                   />
                   <div className="absolute inset-0 bg-navy/15" />
@@ -895,219 +972,138 @@ export default function App() {
 
         {/* ============================ 04 · SPONSOR MATERIALS ============================ */}
         <section id="materials" className="bg-ink">
-          <div className="mx-auto max-w-[1360px] px-5 py-24 sm:px-8 lg:py-32">
+          <div className="mx-auto max-w-[1360px] px-5 py-20 sm:px-8 lg:py-24">
             <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
               <div>
                 <Reveal>
-                  <SectionMark index={4} total={TOTAL_SECTIONS} label="Sponsor a material" />
+                  <SectionMark index={4} total={TOTAL_SECTIONS} label="Pledge" />
                 </Reveal>
                 <Reveal delay={100}>
-                  <h2 className="display mt-7 text-[clamp(2.8rem,6vw,5.6rem)]">
-                    Put your name
-                    <br />
-                    <em className="text-sand">in the walls.</em>
+                  <h2 className="display mt-6 text-[clamp(2.4rem,4.6vw,4.4rem)]">
+                    Put your name <em className="text-sand">in the walls.</em>
                   </h2>
                 </Reveal>
               </div>
               <Reveal delay={200}>
                 <p className="max-w-sm text-[16px] font-light leading-relaxed text-paper/65">
-                  Choose the blocks, cement, tiles, doors or water you want to pay for. The total adds up as you go and
-                  fills in your WhatsApp confirmation.
+                  Sponsor the blocks, cement, tiles, doors or water, or simply pledge an amount. Tell the committee what
+                  you intend to give and transfer when you're ready.
                 </p>
               </Reveal>
             </div>
 
-            <ul className="mt-16 border-b border-line-dark">
-              {campaignData.sponsorMaterials.map((m, i) => {
-                const qty = quantities[m.id] || 0;
-                const active = qty > 0;
-                return (
-                  <li
-                    key={m.id}
-                    className={`grid grid-cols-1 gap-5 border-t py-7 transition-colors lg:grid-cols-12 lg:items-center lg:gap-6 ${
-                      active ? 'border-gold' : 'border-line-dark'
-                    }`}
-                  >
-                    <div className="flex items-baseline gap-4 lg:col-span-5">
-                      <span className={`eyebrow w-8 shrink-0 ${active ? 'text-sand' : 'text-paper/40'}`}>{pad2(i + 1)}</span>
-                      <div className="min-w-0">
-                        <div className="eyebrow text-paper/45">{m.category}</div>
-                        <h3 className="display mt-2 text-[clamp(1.5rem,2.4vw,2.1rem)] leading-tight">{m.name}</h3>
-                        <p className="mt-1.5 text-[14px] font-light text-paper/55">{m.description}</p>
-                      </div>
-                    </div>
-
-                    <div className="pl-12 lg:col-span-2 lg:pl-0">
-                      <div className="display num text-[24px]">{fmtNaira(m.unitRate)}</div>
-                      <div className="eyebrow mt-1 text-paper/45">per {m.unit}</div>
-                    </div>
-
-                    <div className="flex flex-wrap gap-1.5 pl-12 lg:col-span-3 lg:pl-0">
-                      {m.presets.map((p) => (
-                        <button
-                          key={p}
-                          type="button"
-                          onClick={() => setMaterialQty(m.id, p)}
-                          aria-pressed={qty === p}
-                          className={`num rounded-full px-3.5 py-2 text-[13px] transition ${
-                            qty === p ? 'bg-paper text-ink' : 'text-paper/75 ring-1 ring-white/15 hover:ring-white/40'
-                          }`}
-                        >
-                          {p.toLocaleString('en-NG')} {p === 1 ? m.unit : m.unitPlural}
-                        </button>
-                      ))}
-                    </div>
-
-                    <div className="flex items-center justify-between gap-4 pl-12 lg:col-span-2 lg:flex-col lg:items-end lg:pl-0">
-                      <div className="inline-flex items-center rounded-full ring-1 ring-white/15">
-                        <button
-                          type="button"
-                          onClick={() => adjustMaterial(m.id, -1)}
-                          className="grid h-10 w-10 place-items-center text-paper/70 hover:text-paper disabled:opacity-30"
-                          disabled={qty === 0}
-                          aria-label={`Fewer ${m.unitPlural} of ${m.name}`}
-                        >
-                          <Minus className="h-4 w-4" />
-                        </button>
-                        <span className="num min-w-[2.5rem] text-center text-[15px]">{qty}</span>
-                        <button
-                          type="button"
-                          onClick={() => adjustMaterial(m.id, 1)}
-                          className="grid h-10 w-10 place-items-center text-paper/70 hover:text-paper"
-                          aria-label={`More ${m.unitPlural} of ${m.name}`}
-                        >
-                          <Plus className="h-4 w-4" />
-                        </button>
-                      </div>
-                      <div className={`num text-[15px] ${active ? 'text-sand' : 'text-paper/35'}`}>
-                        {fmtNaira(qty * m.unitRate)}
-                      </div>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-
-            <Reveal>
-              <div className="mt-12 flex flex-col items-start justify-between gap-6 rounded-[28px] bg-cream p-6 text-navy sm:p-8 md:flex-row md:items-center">
-                <div>
-                  <div className="eyebrow text-gold-deep">Your material pledge</div>
-                  <div className="display num mt-2 text-[clamp(2.2rem,4vw,3.4rem)]">
-                    {pledgeTotal > 0 ? fmtNaira(pledgeTotal) : 'Nothing chosen yet'}
-                  </div>
-                  {selectedItems.length > 0 && (
-                    <p className="mt-2 max-w-2xl text-[14px] text-navy/60">
-                      {selectedItems.map((x) => `${x.qty} × ${x.material.name}`).join(' · ')}
-                    </p>
-                  )}
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {pledgeTotal > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => setQuantities({})}
-                      className="pill px-5 py-3.5 text-[14px] ring-1 ring-navy/20 hover:bg-navy/5"
-                    >
-                      Clear
-                    </button>
-                  )}
-                  <a
-                    href="#pledge-form"
-                    onClick={openPledgeForm}
-                    className="pill bg-navy px-6 py-3.5 text-[14px] text-paper hover:bg-ink-3"
-                  >
-                    Give this pledge <ArrowRight className="h-4 w-4" />
-                  </a>
-                </div>
-              </div>
-            </Reveal>
+            <PledgePanel
+              materials={campaignData.sponsorMaterials}
+              quantities={quantities}
+              onQty={setMaterialQty}
+              onClear={() => setQuantities({})}
+              mode={pledgeMode}
+              onMode={setPledgeMode}
+              amount={pledgeAmount}
+              onAmount={setPledgeAmount}
+              contacts={campaignData.contacts}
+              focusSignal={pledgeFocus}
+              onSubmitted={() => setQuantities({})}
+            />
           </div>
         </section>
 
         {/* ============================ 05 · STAGES ============================ */}
         <section id="stages" className="bg-cream text-navy">
-          <div className="mx-auto max-w-[1360px] px-5 py-24 sm:px-8 lg:py-32">
-            <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
+          <div className="mx-auto max-w-[1360px] px-5 py-20 sm:px-8 lg:py-24">
+            <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
               <div>
                 <Reveal>
                   <SectionMark index={5} total={TOTAL_SECTIONS} label="Five building stages" tone="light" />
                 </Reveal>
                 <Reveal delay={100}>
-                  <h2 className="display mt-7 text-[clamp(2.8rem,6vw,5.6rem)]">
-                    Every naira,
-                    <br />
-                    <em className="text-gold-deep">accounted for.</em>
+                  <h2 className="display mt-6 text-[clamp(2.4rem,4.6vw,4.4rem)]">
+                    Every naira, <em className="text-gold-deep">accounted for.</em>
                   </h2>
                 </Reveal>
               </div>
               <Reveal delay={200}>
                 <p className="max-w-sm text-[16px] font-light leading-relaxed text-navy/65">
-                  The {fmtShort(target)} target, split across the five stages from foundation to the first prayer.
+                  The {fmtShort(target)} target, split across five stages from foundation to the first prayer.
                 </p>
               </Reveal>
             </div>
 
-            {/* Route line */}
-            <div className="mt-16">
-              <div className="flex items-center justify-between">
-                <span className="eyebrow text-navy/55">The build, stage by stage</span>
-                <span className="eyebrow hidden text-navy/55 sm:inline">Choose a stage</span>
-              </div>
-              <div className="relative mt-6">
-                <div className="absolute left-0 right-0 top-[9px] h-px bg-navy/20" />
-                <div
-                  className="absolute left-0 top-[9px] h-px bg-gold transition-all duration-700"
-                  style={{ width: `${(activeStage / (stages.length - 1)) * 100}%` }}
-                />
-                <ol className="relative grid grid-cols-5">
-                  {stages.map((s, i) => {
-                    const active = i === activeStage;
-                    const passed = i <= activeStage;
-                    return (
-                      <li key={s.phase}>
-                        <button
-                          type="button"
-                          onClick={() => setActiveStage(i)}
-                          aria-pressed={active}
-                          className="group flex w-full flex-col items-start text-left"
-                        >
-                          <span
-                            className={`grid h-[19px] w-[19px] place-items-center rounded-full transition ${
-                              active
-                                ? 'bg-gold ring-[6px] ring-gold/25'
-                                : passed
-                                  ? 'bg-gold'
-                                  : 'bg-cream ring-1 ring-navy/35 group-hover:ring-navy'
-                            }`}
-                          >
-                            {s.status === 'in_progress' && <span className="h-1.5 w-1.5 rounded-full bg-ink" />}
-                          </span>
-                          <span className={`eyebrow mt-4 ${active ? 'text-gold-deep' : 'text-navy/50'}`}>
-                            {s.phase}
-                          </span>
-                          <span
-                            className={`mt-1.5 hidden pr-4 text-[14px] leading-snug md:block ${
-                              active ? 'text-navy' : 'text-navy/55'
-                            }`}
-                          >
-                            {s.title.split(',')[0]}
-                          </span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ol>
+            <div
+              ref={stagesRef}
+              className="mt-10"
+              onMouseEnter={() => setStagesHover(true)}
+              onMouseLeave={() => setStagesHover(false)}
+            >
+              <div className="flex items-center justify-between gap-4">
+                <span className="eyebrow text-navy/55">Tap a stage to see what it pays for</span>
+                {stagesAutoplay && (
+                  <span className="eyebrow hidden items-center gap-2 text-navy/45 sm:inline-flex">
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-gold" /> Playing through the stages
+                  </span>
+                )}
               </div>
 
-              <div key={activeStage} className="mt-12 grid grid-cols-1 gap-8 border-t border-line-light pt-10 lg:grid-cols-12">
-                <div className="lg:col-span-5">
-                  <div className="display text-[clamp(5rem,12vw,10rem)] leading-[0.85]">
+              {/* Stage cards: obvious buttons, allocation built in. Auto-advance while on screen until someone picks one. */}
+              <ol
+                ref={stageListRef}
+                className="no-scrollbar relative -mx-5 mt-2 flex snap-x gap-2.5 overflow-x-auto px-5 pb-4 pt-2 sm:mx-0 sm:grid sm:grid-cols-5 sm:overflow-visible sm:px-0"
+              >
+                {stages.map((s, i) => {
+                  const active = i === activeStage;
+                  return (
+                    <li key={s.phase} className="w-[62%] shrink-0 snap-start sm:w-auto">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setStagesAutoplay(false);
+                          setActiveStage(i);
+                        }}
+                        aria-pressed={active}
+                        className={`group relative flex h-full w-full flex-col overflow-hidden rounded-2xl p-4 text-left transition duration-300 ${
+                          active
+                            ? 'bg-navy text-paper shadow-[0_16px_40px_-18px_rgba(15,29,43,0.6)]'
+                            : 'bg-paper ring-1 ring-line-light hover:-translate-y-0.5 hover:ring-navy/35'
+                        }`}
+                      >
+                        <span className="flex items-center justify-between gap-2">
+                          <span className={`eyebrow ${active ? 'text-sand' : 'text-navy/50'}`}>{s.phase}</span>
+                          {s.status === 'in_progress' ? (
+                            <span className={`eyebrow rounded-full px-2 py-0.5 text-[10px] ${active ? 'bg-sand text-ink' : 'bg-navy text-sand'}`}>
+                              Now
+                            </span>
+                          ) : (
+                            <ArrowRight className={`h-3.5 w-3.5 transition ${active ? 'text-sand' : 'text-navy/30 group-hover:translate-x-0.5 group-hover:text-navy'}`} />
+                          )}
+                        </span>
+                        <span className={`mt-2 line-clamp-2 min-h-[2.6em] text-[15px] font-medium leading-snug ${active ? '' : 'text-navy/80'}`}>
+                          {s.title.split(',')[0]}
+                        </span>
+                        <span className={`display num mt-3 text-[22px] ${active ? 'text-paper' : 'text-navy'}`}>{fmtShort(s.allocation)}</span>
+                        <span className={`mt-2 h-1 overflow-hidden rounded-full ${active ? 'bg-white/15' : 'bg-navy/10'}`}>
+                          <span
+                            className={`block h-full rounded-full ${active ? 'bg-gold' : 'bg-navy/35'}`}
+                            style={{ width: `${(s.allocation / maxAllocation) * 100}%` }}
+                          />
+                        </span>
+                        {active && stagesAutoplay && !stagesHover && stagesInView && (
+                          <span key={activeStage} className="stage-timer absolute inset-x-0 bottom-0 h-[3px] bg-sand" aria-hidden />
+                        )}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
+
+              <div key={activeStage} className="stage-detail mt-6 grid grid-cols-1 gap-6 rounded-[24px] bg-paper p-6 ring-1 ring-line-light sm:p-8 lg:grid-cols-12 lg:items-center">
+                <div className="flex items-baseline gap-4 lg:col-span-4 lg:block">
+                  <div className="display text-[clamp(3.6rem,7vw,6.4rem)] leading-[0.85]">
                     {Math.round((stage.allocation / target) * 100)}
                     <span className="text-gold-deep">%</span>
                   </div>
-                  <div className="eyebrow mt-4 text-navy/55">of the {fmtShort(target)} target</div>
+                  <div className="eyebrow text-navy/55 lg:mt-3">of the {fmtShort(target)} target</div>
                 </div>
-                <div className="lg:col-span-7">
+                <div className="lg:col-span-8">
                   <div className="flex flex-wrap items-center gap-3">
                     <span className="eyebrow text-gold-deep">
                       {stage.phase} · {pad2(activeStage + 1)} / {pad2(stages.length)}
@@ -1116,31 +1112,18 @@ export default function App() {
                       <span className="eyebrow rounded-full bg-navy px-2.5 py-1 text-sand">In progress</span>
                     )}
                   </div>
-                  <h3 className="display mt-4 text-[clamp(2rem,3.4vw,3rem)] leading-tight">{stage.title}</h3>
-                  <p className="mt-4 max-w-xl text-[16px] font-light leading-relaxed text-navy/70">{stage.summary}</p>
-                  <div className="mt-7 flex items-baseline gap-3 border-t border-line-light pt-5">
-                    <span className="eyebrow text-navy/55">Allocation</span>
-                    <span className="display num text-[30px]">{fmtNaira(stage.allocation)}</span>
+                  <h3 className="display mt-3 text-[clamp(1.6rem,2.6vw,2.4rem)] leading-tight">{stage.title}</h3>
+                  <p className="mt-3 max-w-2xl text-[16px] font-light leading-relaxed text-navy/70">{stage.summary}</p>
+                  <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-line-light pt-4">
+                    <div className="flex items-baseline gap-3">
+                      <span className="eyebrow text-navy/55">Allocation</span>
+                      <span className="display num text-[26px]">{fmtNaira(stage.allocation)}</span>
+                    </div>
+                    <a href="#materials" className="pill bg-navy px-5 py-3 text-[14px] text-paper hover:bg-ink-3">
+                      Pledge toward it <ArrowRight className="h-4 w-4" />
+                    </a>
                   </div>
                 </div>
-              </div>
-
-              {/* allocation bars */}
-              <div className="mt-14 grid grid-cols-1 gap-x-10 gap-y-5 sm:grid-cols-2 lg:grid-cols-5">
-                {stages.map((s, i) => (
-                  <button key={s.phase} type="button" onClick={() => setActiveStage(i)} className="text-left">
-                    <div className="flex items-center justify-between">
-                      <span className="eyebrow text-navy/55">{s.phase}</span>
-                      <span className="eyebrow num text-navy/70">{fmtShort(s.allocation)}</span>
-                    </div>
-                    <div className="mt-2 h-1 overflow-hidden rounded-full bg-navy/10">
-                      <div
-                        className={`h-full rounded-full ${i === activeStage ? 'bg-gold' : 'bg-navy/40'}`}
-                        style={{ width: `${(s.allocation / Math.max(...stages.map((x) => x.allocation))) * 100}%` }}
-                      />
-                    </div>
-                  </button>
-                ))}
               </div>
             </div>
           </div>
@@ -1148,37 +1131,34 @@ export default function App() {
 
         {/* ============================ 06 · DONATE ============================ */}
         <section id="donate" className="bg-ink">
-          <div className="mx-auto max-w-[1360px] px-5 py-24 sm:px-8 lg:py-32">
+          <div className="mx-auto max-w-[1360px] px-5 py-20 sm:px-8 lg:py-24">
             <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
               <div className="lg:col-span-7">
                 <Reveal>
                   <SectionMark index={6} total={TOTAL_SECTIONS} label="Give" />
                 </Reveal>
                 <Reveal delay={100}>
-                  <h2 className="display mt-7 text-[clamp(2.8rem,6vw,5.6rem)]">
-                    Give your
-                    <br />
-                    <em className="text-sand">Sadaqah Jariyah.</em>
+                  <h2 className="display mt-6 text-[clamp(2.4rem,4.6vw,4.4rem)]">
+                    Give your <em className="text-sand">Sadaqah Jariyah.</em>
                   </h2>
                 </Reveal>
                 <Reveal delay={180}>
                   <p className="mt-6 max-w-lg text-[16px] font-light leading-relaxed text-paper/65">
-                    Every gift goes straight into the project's dedicated Zenith Bank accounts. Send the transfer, then
-                    confirm on WhatsApp for an acknowledgment and weekly building updates.
+                    In Nigeria, transfer to the project's dedicated Zenith Bank account and confirm on WhatsApp. Abroad, give
+                    by card on LaunchGood.
                   </p>
                 </Reveal>
 
-                {/* Mobile: four equal columns (label over currency). Desktop: one pill row. */}
+                {/* Mobile: three equal columns (label over sub-label). Desktop: one pill row. */}
                 <div
-                  className="mt-10 grid grid-cols-4 gap-1 rounded-2xl bg-white/[0.06] p-1 sm:inline-flex sm:gap-1.5 sm:rounded-full sm:p-1.5"
+                  className="mt-10 grid grid-cols-3 gap-1 rounded-2xl bg-white/[0.06] p-1 sm:inline-flex sm:gap-1.5 sm:rounded-full sm:p-1.5"
                   role="tablist"
                   aria-label="Ways to give"
                 >
                   {(
                     [
                       ['ngn', 'In Nigeria', 'NGN'],
-                      ['usd', 'Diaspora', 'USD'],
-                      ['pledge', 'Pledge', 'Give later'],
+                      ['diaspora', 'Diaspora', 'Card'],
                       ['confirm', 'Confirm', 'WhatsApp'],
                     ] as const
                   ).map(([id, label, sub]) => (
@@ -1201,52 +1181,44 @@ export default function App() {
                   ))}
                 </div>
 
-                {(donateTab === 'ngn' || donateTab === 'usd') && (
+                {donateTab === 'ngn' && (
                   <AccountCard
-                    account={donateTab === 'ngn' ? ngnAccount : usdAccount}
-                    copied={copiedId === `acct-${donateTab}`}
-                    onCopy={() =>
-                      copyText((donateTab === 'ngn' ? ngnAccount : usdAccount).accountNumber, `acct-${donateTab}`)
-                    }
+                    account={ngnAccount}
+                    copied={copiedId === 'acct-ngn'}
+                    onCopy={() => copyText(ngnAccount.accountNumber, 'acct-ngn')}
                   />
                 )}
 
-                {donateTab === 'usd' && (
-                  <div className="mt-4 flex flex-col justify-between gap-4 rounded-[24px] p-6 ring-1 ring-white/12 sm:flex-row sm:items-center">
-                    <div>
-                      <div className="eyebrow text-paper/55">Card & crowdfunding · {campaignData.internationalGiving.platform}</div>
-                      <p className="mt-2 max-w-md text-[14px] font-light text-paper/65">
-                        An online card portal is on its way. Until then, use the USD account above or confirm on WhatsApp.
-                      </p>
+                {donateTab === 'diaspora' && (
+                  <div className="mt-6 rounded-[28px] bg-ink-2 p-6 ring-1 ring-white/10 sm:p-8">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <span className="eyebrow text-paper/55">Outside Nigeria · pay by card</span>
+                      <span className="eyebrow rounded-full px-3 py-1.5 text-sand ring-1 ring-sand/35">{giveOnline.platform}</span>
                     </div>
-                    {campaignData.internationalGiving.url ? (
-                      <a
-                        href={campaignData.internationalGiving.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="pill shrink-0 bg-paper px-5 py-3 text-[14px] text-ink hover:bg-sand"
-                      >
-                        Give online <ArrowUpRight className="h-4 w-4" />
-                      </a>
-                    ) : (
-                      <span className="eyebrow shrink-0 rounded-full px-3.5 py-2 text-sand ring-1 ring-sand/40">Coming soon</span>
-                    )}
+                    <div className="mt-6 grid gap-6 sm:grid-cols-[1fr_auto] sm:items-center">
+                      <div>
+                        <div className="display text-[clamp(2rem,4.4vw,3.2rem)] leading-[1.02]">
+                          Give from anywhere <em className="text-sand">on LaunchGood.</em>
+                        </div>
+                        <p className="mt-4 max-w-md text-[15px] font-light leading-relaxed text-paper/65">
+                          Living outside Nigeria? Our LaunchGood page takes card payments, and your gift goes to the same
+                          building fund.
+                        </p>
+                        <a
+                          href={giveOnline.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="pill mt-6 bg-gold px-6 py-3.5 text-[15px] text-ink hover:bg-sand"
+                        >
+                          Give on LaunchGood <ArrowUpRight className="h-4 w-4" />
+                        </a>
+                      </div>
+                      <div className="hidden rounded-2xl bg-paper p-3 sm:block">
+                        <img src="/qr/launchgood-qr.svg" alt="QR code for the LaunchGood giving page" className="h-40 w-40" />
+                        <div className="eyebrow mt-2 text-center text-[10px] text-navy/60">Scan with your phone</div>
+                      </div>
+                    </div>
                   </div>
-                )}
-
-                {donateTab === 'pledge' && (
-                  <PledgeForm
-                    suggestedAmount={gift}
-                    items={selectedItems.map((x) => ({
-                      materialId: x.material.id,
-                      qty: x.qty,
-                      label: `${x.qty} × ${x.material.name}`,
-                      subtotal: x.subtotal,
-                    }))}
-                    contacts={campaignData.contacts}
-                    focusSignal={pledgeFocus}
-                    onSubmitted={() => setQuantities({})}
-                  />
                 )}
 
                 {donateTab === 'confirm' && (
@@ -1275,7 +1247,7 @@ export default function App() {
                   </div>
                 )}
 
-                {donateTab !== 'pledge' && (pledgeTotal > 0 || donateTab !== 'confirm') && (
+                {donateTab === 'ngn' && (
                   <p className="eyebrow mt-6 text-paper/50">
                     {pledgeTotal > 0
                       ? `Your material pledge: ${fmtNaira(pledgeTotal)}`
@@ -1289,7 +1261,8 @@ export default function App() {
               </div>
 
               <div className="lg:col-span-5">
-                <Reveal delay={150}>
+                {/* A QR to this page only helps on a big screen; phones skip straight to the contacts. */}
+                <Reveal delay={150} className="hidden lg:block">
                   <div className="rounded-[28px] bg-cream p-6 text-navy sm:p-8">
                     <div className="flex items-start justify-between gap-4">
                       <div>
@@ -1312,7 +1285,7 @@ export default function App() {
                   </div>
                 </Reveal>
 
-                <div className="mt-6 divide-y divide-line-dark border-y border-line-dark">
+                <div className="divide-y divide-line-dark border-y border-line-dark lg:mt-6">
                   {campaignData.contacts.map((c) => (
                     <div key={c.tel} className="flex items-center justify-between gap-4 py-4">
                       <div>
@@ -1347,7 +1320,7 @@ export default function App() {
 
         {/* ============================ 07 · VISIT / SHARE ============================ */}
         <section id="visit" className="bg-cream text-navy">
-          <div className="mx-auto max-w-[1360px] px-5 py-24 sm:px-8 lg:py-28">
+          <div className="mx-auto max-w-[1360px] px-5 py-16 sm:px-8 lg:py-20">
             <Reveal>
               <SectionMark index={7} total={TOTAL_SECTIONS} label="Visit & share" tone="light" />
             </Reveal>
@@ -1372,22 +1345,22 @@ export default function App() {
               <Reveal delay={100}>
                 <div className="flex h-full flex-col justify-between rounded-[24px] bg-paper p-7 ring-1 ring-line-light">
                   <div>
-                    <div className="eyebrow text-gold-deep">02 · Flyers</div>
+                    <div className="eyebrow text-gold-deep">02 · Prospectus & flyer</div>
                     <h3 className="display mt-4 text-[30px] leading-tight">Print it, post it</h3>
                     <p className="mt-3 text-[15px] font-light text-navy/65">
-                      The A4 appeal and this week's shortfall card, for your mosque, family or WhatsApp groups.
+                      The full project prospectus and this week's donation flyer, for your mosque, family or WhatsApp groups.
                     </p>
                   </div>
                   <div className="mt-8 flex flex-wrap gap-2">
-                    <a href="/flyers/flyer-a4-main-appeal.pdf" download className="pill bg-navy px-4 py-2.5 text-[13px] text-paper hover:bg-ink-3">
-                      <Download className="h-3.5 w-3.5" /> A4 flyer (PDF)
+                    <a href={PROSPECTUS_URL} download={PROSPECTUS_FILE} className="pill bg-navy px-4 py-2.5 text-[13px] text-paper hover:bg-ink-3">
+                      <Download className="h-3.5 w-3.5" /> Prospectus (PDF)
                     </a>
                     <a
-                      href="/flyers/flyer-weekly-shortfall-update.png"
+                      href="/flyers/flyer-donation-status.png"
                       download
                       className="pill px-4 py-2.5 text-[13px] ring-1 ring-navy/20 hover:bg-navy/5"
                     >
-                      <Download className="h-3.5 w-3.5" /> Weekly update
+                      <Download className="h-3.5 w-3.5" /> Donation flyer
                     </a>
                   </div>
                 </div>
@@ -1457,6 +1430,11 @@ export default function App() {
                     </a>
                   </li>
                 ))}
+                <li>
+                  <a href={PROSPECTUS_URL} download={PROSPECTUS_FILE} className="hover:text-sand">
+                    Prospectus (PDF) ↓
+                  </a>
+                </li>
               </ul>
             </div>
             <div>
@@ -1464,7 +1442,11 @@ export default function App() {
               <ul className="num mt-5 space-y-3 text-[15px] text-paper/80">
                 <li>Zenith Bank PLC</li>
                 <li>NGN · {ngnAccount.accountNumber}</li>
-                <li>USD · {usdAccount.accountNumber}</li>
+                <li>
+                  <a href={giveOnline.url} target="_blank" rel="noreferrer" className="hover:text-sand">
+                    Diaspora · LaunchGood ↗
+                  </a>
+                </li>
               </ul>
             </div>
             <div>
@@ -1498,14 +1480,14 @@ export default function App() {
       </footer>
 
       {/* Floating pledge bar */}
-      {pledgeTotal > 0 && !donateInView && (
+      {pledgeMode === 'materials' && pledgeTotal > 0 && !pledgeInView && (
         <div className="fixed inset-x-3 bottom-3 z-40 mx-auto flex max-w-xl items-center justify-between gap-3 rounded-full bg-paper py-2 pl-5 pr-2 text-ink shadow-[0_12px_40px_rgba(0,0,0,0.35)]">
           <div className="min-w-0">
             <div className="eyebrow text-ink/55">Your pledge</div>
             <div className="display num truncate text-[22px] leading-tight">{fmtNaira(pledgeTotal)}</div>
           </div>
           <a href="#pledge-form" onClick={openPledgeForm} className="pill shrink-0 bg-ink px-5 py-3 text-[14px] text-paper hover:bg-ink-3">
-            Give <ArrowRight className="h-4 w-4" />
+            Continue <ArrowRight className="h-4 w-4" />
           </a>
         </div>
       )}

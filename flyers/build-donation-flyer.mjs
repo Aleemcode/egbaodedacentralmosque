@@ -17,14 +17,13 @@ const pct = Math.min(100, (received / target) * 100);
 const pctLabel = pct < 10 ? pct.toFixed(1) : Math.round(pct).toString();
 const naira = (n) => '₦' + Number(n).toLocaleString('en-NG');
 const ngn = data.bankAccounts.find((b) => b.currency === 'NGN');
-const usd = data.bankAccounts.find((b) => b.currency === 'USD');
 const asAt = new Date(data.lastUpdated + 'T12:00:00Z').toLocaleDateString('en-GB', {
   day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
 });
 
 const file = (rel) => 'file://' + encodeURI(path.join(root, rel));
 const logo = fs.readFileSync(path.join(root, 'assets/logo/logo-horizontal-primary.svg'), 'utf8');
-const qr = fs.readFileSync(path.join(root, 'assets/qr/donate-qr.svg'), 'utf8');
+const qr = fs.readFileSync(path.join(root, 'assets/qr/launchgood-qr.svg'), 'utf8');
 const render = file('assets/renders/04-main-mosque-hero-perspective.png');
 
 const fonts = [300, 400, 500, 600, 700]
@@ -102,6 +101,9 @@ h1 em{font-style:normal;font-weight:300;color:#3A7BB9;letter-spacing:-.05em}
 .qrbox{width:156px;margin-top:2px;text-align:center}
 .qr{width:156px;height:156px;padding:10px;background:#FAF9F5;border-radius:16px}
 .qr svg{width:100%;height:100%;display:block}
+.acct.lg{border-color:rgba(237,184,147,.45);background:rgba(237,184,147,.08)}
+.acct.lg b{color:#EDB893;font-size:30px;margin-top:0}
+.acct.lg em{display:block;font-style:normal;font-size:12px;color:rgba(250,249,245,.6)}
 .qrbox small{display:block;margin-top:8px;font-size:11px;letter-spacing:.06em;color:rgba(250,249,245,.6)}
 </style></head>
 <body>
@@ -138,11 +140,11 @@ h1 em{font-style:normal;font-weight:300;color:#3A7BB9;letter-spacing:-.05em}
       <div class="acctname">${ngn.accountName}</div>
       <div class="accts">
         <div class="acct"><small>Naira · NGN</small><b class="num">${ngn.accountNumber}</b></div>
-        <div class="acct"><small>Dollar domiciliary · USD</small><b class="num">${usd.accountNumber}</b></div>
+        <div class="acct lg"><small>Diaspora · card / USD</small><b>LaunchGood</b><em>Scan the code to give →</em></div>
       </div>
       <div class="confirm">Confirm your gift on WhatsApp &nbsp;<b>${data.contacts.map((c) => c.display).join('  ·  ')}</b></div>
     </div>
-    <div class="qrbox"><div class="qr">${qr}</div><small>Scan · visit the site</small></div>
+    <div class="qrbox"><div class="qr">${qr}</div><small>Diaspora · give on LaunchGood</small></div>
   </div>
 </div>
 </body></html>`;

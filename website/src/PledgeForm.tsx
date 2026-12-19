@@ -21,6 +21,7 @@ export function PledgeForm({
   contacts,
   focusSignal = 0,
   onSubmitted,
+  embedded = false,
 }: {
   suggestedAmount: number;
   items: PledgeItemChoice[];
@@ -29,6 +30,8 @@ export function PledgeForm({
   focusSignal?: number;
   /** Called when the person closes the thank-you modal (e.g. to clear the chosen materials). */
   onSubmitted?: () => void;
+  /** Inside the pledge panel: no card chrome or heading, the summary above shows the amount. */
+  embedded?: boolean;
 }) {
   const formRef = useRef<HTMLFormElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
@@ -46,6 +49,7 @@ export function PledgeForm({
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<{ amount: number; firstName: string; fullName: string } | null>(null);
   const [touchedAmount, setTouchedAmount] = useState(false);
+  const [showMessage, setShowMessage] = useState(false);
 
   useEffect(() => {
     if (!focusSignal) return;
@@ -73,7 +77,7 @@ export function PledgeForm({
     if (!touchedAmount) setAmount(String(suggestedAmount));
   }, [suggestedAmount, touchedAmount]);
 
-  const parsed = Number(amount.replace(/[₦,\s]/g, ''));
+  const parsed = embedded ? suggestedAmount : Number(amount.replace(/[₦,\s]/g, ''));
   const amountValid = Number.isInteger(parsed) && parsed >= 100;
 
   const submit = async (e: FormEvent) => {
@@ -102,6 +106,7 @@ export function PledgeForm({
     setMessage('');
     setConsent(false);
     setTouchedAmount(false);
+    setShowMessage(false);
   };
 
   const waText = done
@@ -118,15 +123,23 @@ export function PledgeForm({
       ref={formRef}
       id="pledge-form"
       onSubmit={submit}
-      className="mt-6 scroll-mt-28 rounded-[28px] bg-ink-2 p-6 ring-1 ring-white/10 sm:p-8"
+      className={
+        embedded
+          ? 'mt-6 scroll-mt-28 border-t border-line-dark pt-6'
+          : 'mt-6 scroll-mt-28 rounded-[28px] bg-ink-2 p-6 ring-1 ring-white/10 sm:p-8'
+      }
       noValidate
     >
-      <div className="eyebrow text-sand">Pledge now, give when you can</div>
-      <p className="mt-3 max-w-lg text-[15px] font-light leading-relaxed text-paper/65">
-        Tell the committee what you intend to give. Nothing is charged here. They'll follow up, and you transfer when ready.
-      </p>
+      {!embedded && (
+        <>
+          <div className="eyebrow text-sand">Pledge now, give when you can</div>
+          <p className="mt-3 max-w-lg text-[15px] font-light leading-relaxed text-paper/65">
+            Tell the committee what you intend to give. Nothing is charged here. They'll follow up, and you transfer when ready.
+          </p>
+        </>
+      )}
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+      <div className={`${embedded ? '' : 'mt-6 '}grid gap-4 sm:grid-cols-2`}>
         <div className="sm:col-span-2">
           <label htmlFor="pl-name" className={label}>
             Your name
@@ -146,6 +159,7 @@ export function PledgeForm({
           <input id="pl-email" type="email" className={input} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
         </div>
 
+        {!embedded && (
         <div className="sm:col-span-2">
           {useItems ? (
             <div className="rounded-2xl bg-ink p-4 ring-1 ring-gold/40">
@@ -175,20 +189,32 @@ export function PledgeForm({
             </>
           )}
         </div>
+        )}
 
-        <div className="sm:col-span-2">
-          <label htmlFor="pl-message" className={label}>
-            Message <span className="normal-case tracking-normal text-paper/35">(optional)</span>
-          </label>
-          <textarea
-            id="pl-message"
-            className={`${input} min-h-[88px]`}
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            maxLength={1000}
-            placeholder="When you plan to give, a dedication, or a question"
-          />
-        </div>
+        {embedded && !showMessage ? (
+          <button
+            type="button"
+            onClick={() => setShowMessage(true)}
+            className="justify-self-start text-[14px] text-sand underline-offset-4 hover:underline sm:col-span-2"
+          >
+            + Add a message or dedication
+          </button>
+        ) : (
+          <div className="sm:col-span-2">
+            <label htmlFor="pl-message" className={label}>
+              Message <span className="normal-case tracking-normal text-paper/35">(optional)</span>
+            </label>
+            <textarea
+              id="pl-message"
+              className={`${input} min-h-[88px]`}
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              maxLength={1000}
+              autoFocus={embedded}
+              placeholder="When you plan to give, a dedication, or a question"
+            />
+          </div>
+        )}
 
         {/* Honeypot: hidden from people and screen readers, tempting to bots. */}
         <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
@@ -210,9 +236,23 @@ export function PledgeForm({
         </p>
       )}
 
-      <button type="submit" disabled={busy} className="pill mt-6 bg-gold px-6 py-3.5 text-[15px] text-ink hover:bg-sand disabled:opacity-60">
-        {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <>Send my pledge <ArrowRight className="h-4 w-4" /></>}
+      <button
+        type="submit"
+        disabled={busy || (embedded && !useItems && !amountValid)}
+        className={`pill mt-6 bg-gold px-6 py-3.5 text-[15px] text-ink hover:bg-sand disabled:opacity-50 ${embedded ? 'w-full justify-center' : ''}`}
+      >
+        {busy ? (
+          <Loader2 className="h-4 w-4 animate-spin" />
+        ) : (
+          <>
+            Send my pledge{embedded && (useItems || amountValid) ? ` · ${fmtNaira(useItems ? itemsTotal : parsed)}` : ''}{' '}
+            <ArrowRight className="h-4 w-4" />
+          </>
+        )}
       </button>
+      {embedded && (
+        <p className="mt-3 text-center text-[13px] font-light text-paper/45">Nothing is charged here. The committee follows up and you transfer when ready.</p>
+      )}
     </form>
 
     <dialog

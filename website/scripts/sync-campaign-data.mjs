@@ -56,6 +56,9 @@ const flyerOutDir = path.join(rootDir, 'flyers', 'output');
 if (fs.existsSync(flyerOutDir)) {
   for (const file of [
     'flyer-a4-main-appeal.pdf',
+    'flyer-donation-status.png',
+    'flyer-donation-status-b-midnight.png',
+    'flyer-donation-status-c-editorial.png',
     'flyer-weekly-shortfall-update.png',
     'flyer-social-square.png',
   ]) {

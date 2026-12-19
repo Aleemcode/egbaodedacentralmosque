@@ -22,22 +22,13 @@
       "accountName": "EGBA ODEDA CENTRAL MOSQUE PROJECT",
       "accountNumber": "1312913910",
       "badge": "Local Naira Transfer"
-    },
-    {
-      "id": "usd-zenith",
-      "currency": "USD",
-      "label": "US Dollar Domiciliary Account",
-      "bank": "ZENITH BANK PLC",
-      "accountName": "EGBA ODEDA CENTRAL MOSQUE PROJECT",
-      "accountNumber": "5076230045",
-      "badge": "International / Diaspora USD"
     }
   ],
   "internationalGiving": {
-    "platform": "GoFundMe / LaunchGood",
-    "url": "",
-    "status": "coming_soon",
-    "note": "Online card/diaspora portal link can be enabled here anytime. Diaspora donors can donate directly via Zenith Bank USD Domiciliary Account (5076230045) or confirm via WhatsApp."
+    "platform": "LaunchGood",
+    "url": "https://www.launchgood.com/v4/checkout/build_the_egba_odeda_central_mosque_complex_a_sanctuary_for_generations?redirectURL=https%3A%2F%2Fwww.launchgood.com%2Fv4%2Fthankyou%2Fbuild_the_egba_odeda_central_mosque_complex_a_sanctuary_for_generations&type=rebuild",
+    "status": "live",
+    "note": "Diaspora and international donors give by card (USD and other currencies) on LaunchGood."
   },
   "contacts": [
     {
@@ -90,7 +81,12 @@
       "unit": "block",
       "unitPlural": "blocks",
       "unitRate": 1000,
-      "presets": [10, 50, 100, 1000],
+      "presets": [
+        10,
+        50,
+        100,
+        1000
+      ],
       "category": "Structure",
       "description": "Build the sacred walls of the Central Mosque and complex."
     },
@@ -100,7 +96,12 @@
       "unit": "bag",
       "unitPlural": "bags",
       "unitRate": 13200,
-      "presets": [1, 5, 10, 50],
+      "presets": [
+        1,
+        5,
+        10,
+        50
+      ],
       "category": "Structure",
       "description": "Foundation, columns, beams, and blockwork bonding."
     },
@@ -110,7 +111,12 @@
       "unit": "carton",
       "unitPlural": "cartons",
       "unitRate": 11500,
-      "presets": [2, 5, 10, 25],
+      "presets": [
+        2,
+        5,
+        10,
+        25
+      ],
       "category": "Finishes",
       "description": "Clean ablution areas, walls, and interior finishes."
     },
@@ -120,7 +126,12 @@
       "unit": "carton",
       "unitPlural": "cartons",
       "unitRate": 15000,
-      "presets": [2, 5, 10, 25],
+      "presets": [
+        2,
+        5,
+        10,
+        25
+      ],
       "category": "Finishes",
       "description": "Durable glazed floor tiling and skirting across halls."
     },
@@ -130,7 +141,12 @@
       "unit": "m²",
       "unitPlural": "m²",
       "unitRate": 25000,
-      "presets": [2, 5, 10, 20],
+      "presets": [
+        2,
+        5,
+        10,
+        20
+      ],
       "category": "External",
       "description": "Pre-cast courtyard driveway and worshipper parking."
     },
@@ -140,7 +156,11 @@
       "unit": "door",
       "unitPlural": "doors",
       "unitRate": 250000,
-      "presets": [1, 2, 4],
+      "presets": [
+        1,
+        2,
+        4
+      ],
       "category": "Doors & Windows",
       "description": "High-grade architectural doors for offices and rooms."
     },
@@ -150,7 +170,10 @@
       "unit": "door",
       "unitPlural": "doors",
       "unitRate": 455000,
-      "presets": [1, 2],
+      "presets": [
+        1,
+        2
+      ],
       "category": "Doors & Windows",
       "description": "Grand double-leaf arched entrance doors for main halls."
     },
@@ -160,7 +183,11 @@
       "unit": "ton",
       "unitPlural": "tons",
       "unitRate": 1350000,
-      "presets": [1, 2, 5],
+      "presets": [
+        1,
+        2,
+        5
+      ],
       "category": "Structure",
       "description": "High-tensile structural steel skeleton for two storeys."
     },
@@ -170,7 +197,9 @@
       "unit": "unit",
       "unitPlural": "units",
       "unitRate": 2500000,
-      "presets": [1],
+      "presets": [
+        1
+      ],
       "category": "Water (Sadaqah Jariyah)",
       "description": "Complete deep borehole + casing + pump for clean ablution water."
     },
@@ -180,7 +209,9 @@
       "unit": "unit",
       "unitPlural": "units",
       "unitRate": 3500000,
-      "presets": [1],
+      "presets": [
+        1
+      ],
       "category": "Water (Sadaqah Jariyah)",
       "description": "10m high galvanized stanchion stand supporting complex water supply."
     }

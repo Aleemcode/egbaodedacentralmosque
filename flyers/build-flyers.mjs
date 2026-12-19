@@ -29,7 +29,8 @@ const receivedStr = fmtNaira(received);
 const shortfallStr = fmtNaira(shortfall);
 
 const ngnAcct = data.bankAccounts.find((b) => b.currency === 'NGN');
-const usdAcct = data.bankAccounts.find((b) => b.currency === 'USD');
+// The USD account was retired; diaspora donors give on LaunchGood.
+const usdAcct = data.bankAccounts.find((b) => b.currency === 'USD') ?? { accountNumber: 'LaunchGood', bank: 'Card / USD' };
 const contactLine = data.contacts.map((c) => c.display).join('  /  ');
 
 const readAsset = (rel) => fs.readFileSync(path.join(rootDir, rel), 'utf8');

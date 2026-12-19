@@ -19,7 +19,6 @@ const pctLabel = pct < 10 ? pct.toFixed(1) : Math.round(pct).toString();
 const barW = Math.max(1.6, pct).toFixed(2);
 const naira = (n) => '₦' + Number(n).toLocaleString('en-NG');
 const ngn = data.bankAccounts.find((b) => b.currency === 'NGN');
-const usd = data.bankAccounts.find((b) => b.currency === 'USD');
 const bank = ngn.bank.replace('PLC', 'Plc');
 const phones = data.contacts.map((c) => c.display);
 const asAt = new Date(data.lastUpdated + 'T12:00:00Z').toLocaleDateString('en-GB', {
@@ -82,6 +81,10 @@ body{background:#0B1622;color:#FAF9F5}
 .acctname{margin-top:6px;font-size:18px;font-weight:600}
 .accts{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .acct{border-radius:16px;padding:12px 16px;background:#0F1D2B;color:#FAF9F5}
+.acct.lg{background:#EDB893;color:#0F1D2B}
+.acct.lg small{color:rgba(15,29,43,.65)}
+.acct.lg b{font-size:30px}
+.acct.lg em{display:block;font-style:normal;font-size:12px;color:rgba(15,29,43,.7)}
 .acct small{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#EDB893}
 .acct b{display:block;margin-top:2px;font-size:34px;font-weight:600;letter-spacing:.01em}
 .confirm{margin-top:14px;font-size:14px;color:rgba(15,29,43,.65)}
@@ -111,11 +114,11 @@ body{background:#0B1622;color:#FAF9F5}
     <div class="acctname">${ngn.accountName}</div>
     <div class="accts">
       <div class="acct"><small>Naira · NGN</small><b class="num">${ngn.accountNumber}</b></div>
-      <div class="acct"><small>Dollar domiciliary · USD</small><b class="num">${usd.accountNumber}</b></div>
+      <div class="acct lg"><small>Diaspora · card / USD</small><b>LaunchGood</b><em>Scan the code to give →</em></div>
     </div>
     <div class="confirm">Confirm your gift on WhatsApp &nbsp;<b>${phones.join('  ·  ')}</b> &nbsp;·&nbsp; ${data.websiteDomain}</div>
   </div>
-  <div><div class="qr">${svg('assets/qr/donate-qr.svg')}</div><div class="qrcap">Scan · visit the site</div></div>
+  <div><div class="qr">${svg('assets/qr/launchgood-qr.svg')}</div><div class="qrcap">Diaspora · give on LaunchGood</div></div>
 </div>
 <div class="grain"></div>
 </body></html>`;
@@ -161,6 +164,9 @@ body{background:#FAF9F5;color:#0F1D2B}
 .accts .eyebrow{color:#9A5E33;font-size:12px}
 .acctname{font-size:18px;font-weight:600;margin-top:-4px}
 .acct{display:flex;align-items:center;gap:18px;border-radius:18px;padding:14px 20px;background:#0F1D2B;color:#FAF9F5}
+.acct.lg{background:#EDB893;color:#0F1D2B}
+.acct.lg small{color:rgba(15,29,43,.65)}
+.acct.lg em{margin-left:auto;font-style:normal;font-size:13px;font-weight:500;color:rgba(15,29,43,.75)}
 .acct small{width:118px;font-size:11px;line-height:1.35;letter-spacing:.12em;text-transform:uppercase;color:#EDB893}
 .acct b{font-size:38px;font-weight:600;letter-spacing:.01em}
 .qrwrap{width:214px;border:1.5px solid rgba(15,29,43,.16);border-radius:22px;padding:16px;position:relative}
@@ -199,9 +205,9 @@ body{background:#FAF9F5;color:#0F1D2B}
     <div class="eyebrow">Donate · ${bank}</div>
     <div class="acctname">${ngn.accountName}</div>
     <div class="acct"><small>Naira<br>NGN</small><b class="num">${ngn.accountNumber}</b></div>
-    <div class="acct"><small>Dollar dom.<br>USD</small><b class="num">${usd.accountNumber}</b></div>
+    <div class="acct lg"><small>Diaspora<br>card / USD</small><b>LaunchGood</b><em>Scan the code →</em></div>
   </div>
-  <div class="qrwrap"><div class="tag">Scan</div><div class="qr">${svg('assets/qr/donate-qr.svg')}</div><div class="qrcap">Visit the<br>campaign site</div></div>
+  <div class="qrwrap"><div class="tag">Scan</div><div class="qr">${svg('assets/qr/launchgood-qr.svg')}</div><div class="qrcap">Diaspora: give<br>on LaunchGood</div></div>
 </div>
 <div class="pill"><span><i>✓</i>Confirm on WhatsApp</span><b class="num">${phones.join(', ')}</b></div>
 <div class="foot"><div class="logo">${svg('assets/logo/logo-horizontal-primary.svg')}</div><div class="meta"><b>${data.websiteDomain}</b>${data.shortLocation}</div></div>
