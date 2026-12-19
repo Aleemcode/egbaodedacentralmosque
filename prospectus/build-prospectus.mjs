@@ -24,13 +24,14 @@ const edition = new Date(d.lastUpdated + 'T12:00:00Z').toLocaleDateString('en-GB
 
 const file = (rel) => 'file://' + encodeURI(path.join(root, rel));
 const svg = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
-// Renders are re-encoded as 1600px JPEGs first so the PDF stays small enough to download on mobile data.
+// Each render is re-encoded at the size it prints (about 220 dpi on A4) so the PDF stays light
+// without visible loss: full-bleed cover ~1600px, half-width cards ~820px.
 const imgDir = path.join(__dirname, '.cache');
 fs.mkdirSync(imgDir, { recursive: true });
-const img = (name) => {
-  const out = path.join(imgDir, `${name}.jpg`);
+const img = (name, px = 820, q = 70) => {
+  const out = path.join(imgDir, `${name}-${px}-q${q}.jpg`);
   if (!fs.existsSync(out)) {
-    execFileSync('sips', ['-s', 'format', 'jpeg', '-s', 'formatOptions', '72', '-Z', '1600', path.join(root, `assets/renders/${name}.png`), '--out', out], { stdio: 'ignore' });
+    execFileSync('sips', ['-s', 'format', 'jpeg', '-s', 'formatOptions', String(q), '-Z', String(px), path.join(root, `assets/renders/${name}.png`), '--out', out], { stdio: 'ignore' });
   }
   return 'file://' + encodeURI(out);
 };
@@ -190,7 +191,7 @@ tfoot td b{font-size:12pt}
 
 <!-- 1 · Cover -->
 <section class="page cover ink">
-  <img class="bg" src="${img('04-main-mosque-hero-perspective')}" alt="">
+  <img class="bg" src="${img('04-main-mosque-hero-perspective', 1500, 60)}" alt="">
   <div class="shade"></div>
   <div class="top">
     <div class="logo">${svg('assets/logo/logo-horizontal-inverse.svg')}</div>
@@ -252,7 +253,7 @@ tfoot td b{font-size:12pt}
   ${mark(3, 'Site & design')}
   <h2>Designed for worship, <em>planned for the community.</em></h2>
   <p class="lede">Twin golden-domed minarets rise over two storeys of arched colonnades. The site plan brings the mosque, hall, washing centre and shops together around an interlocked courtyard with parking for worshippers.</p>
-  <img class="hero-img" src="${img('05-aerial-site-masterplan')}" alt="">
+  <img class="hero-img" src="${img('05-aerial-site-masterplan', 1250, 58)}" alt="">
   <div class="cap">Aerial masterplan of the complex · ${d.location}</div>
   <div class="pair">
     <div><img src="${img('06-interior-entrance-threshold')}" alt=""><div class="cap">Through the arched entrance doors</div></div>
