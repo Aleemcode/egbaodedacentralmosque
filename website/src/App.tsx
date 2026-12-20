@@ -163,6 +163,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
 
 const TOTAL_SECTIONS = 7;
 const STAGE_DWELL_MS = 5000;
+const TOUR_DWELL_MS = 6000;
 const PROSPECTUS_URL = '/downloads/egba-odeda-central-mosque-prospectus.pdf';
 const PROSPECTUS_FILE = 'Egba-Odeda-Central-Mosque-Prospectus.pdf';
 
@@ -247,6 +248,33 @@ export default function App() {
     );
     return () => window.clearTimeout(t);
   }, [stagesAutoplay, stagesHover, stagesInView, activeStage]);
+  /* Tour: walk the four stops on its own while the map is on screen, until someone picks one. */
+  const tourRef = useRef<HTMLDivElement | null>(null);
+  const [tourAutoplay, setTourAutoplay] = useState(
+    () => typeof window === 'undefined' || !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+  const [tourHover, setTourHover] = useState(false);
+  const [tourInView, setTourInView] = useState(false);
+  const stopIndex = SITE_HOTSPOTS.findIndex((h) => h.id === activeHotspot.id);
+  const goToStop = (i: number, manual = true) => {
+    if (manual) setTourAutoplay(false);
+    setActiveHotspot(SITE_HOTSPOTS[(i + SITE_HOTSPOTS.length) % SITE_HOTSPOTS.length]);
+  };
+  useEffect(() => {
+    const el = tourRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setTourInView(e.isIntersecting), { threshold: 0.45 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [tourTab]);
+  useEffect(() => {
+    if (!tourAutoplay || tourHover || !tourInView || tourTab !== 'map') return;
+    const t = window.setTimeout(() => goToStop(stopIndex + 1, false), TOUR_DWELL_MS);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tourAutoplay, tourHover, tourInView, tourTab, stopIndex]);
+  const tourPlaying = tourAutoplay && !tourHover && tourInView;
+
   /* Phones: the stage cards scroll sideways, so keep the active one in view (horizontally only). */
   useEffect(() => {
     const list = stageListRef.current;
@@ -787,12 +815,17 @@ export default function App() {
             </div>
 
             {tourTab === 'map' && (
-              <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
-                <div className="relative overflow-hidden rounded-[28px] bg-navy lg:col-span-7">
+              <div
+                ref={tourRef}
+                onMouseEnter={() => setTourHover(true)}
+                onMouseLeave={() => setTourHover(false)}
+                className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-12"
+              >
+                <div className="relative aspect-square overflow-hidden rounded-[28px] bg-navy sm:aspect-[16/11] lg:col-span-7 lg:aspect-auto lg:min-h-[540px]">
                   <img
                     src="/renders/05-aerial-site-masterplan.webp"
                     alt="Aerial masterplan of the complex"
-                    className="aspect-square w-full object-cover sm:aspect-[16/11]"
+                    className="absolute inset-0 h-full w-full object-cover"
                     loading="lazy"
                   />
                   <div className="absolute inset-0 bg-navy/15" />
@@ -802,7 +835,7 @@ export default function App() {
                       <button
                         key={s.id}
                         type="button"
-                        onClick={() => setActiveHotspot(s)}
+                        onClick={() => goToStop(SITE_HOTSPOTS.indexOf(s))}
                         style={{ left: s.x, top: s.y }}
                         aria-pressed={active}
                         aria-label={s.label}
@@ -826,36 +859,80 @@ export default function App() {
                 </div>
 
                 <div className="flex flex-col lg:col-span-5">
-                  <div className="eyebrow text-gold-deep">
-                    Stop {activeHotspot.n} / {pad2(SITE_HOTSPOTS.length)}
-                  </div>
-                  <h3 className="display mt-4 text-[clamp(2rem,3.4vw,3rem)]">{activeHotspot.title}</h3>
-                  <p className="mt-4 text-[16px] font-light leading-relaxed text-navy/70">{activeHotspot.summary}</p>
-                  <img
-                    src={activeHotspot.image}
-                    alt=""
-                    className="mt-7 aspect-[16/9] w-full rounded-2xl object-cover"
-                    loading="lazy"
-                  />
-                  <ul className="mt-6 divide-y divide-line-light border-y border-line-light">
-                    {activeHotspot.highlights.map((h) => (
-                      <li key={h} className="flex items-center gap-3 py-3 text-[15px]">
-                        <span className="h-1.5 w-1.5 bg-gold" /> {h}
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="mt-6 flex gap-2">
-                    {SITE_HOTSPOTS.map((s, i) => (
+                  {/* Named stops, so it is obvious there are four places to visit. */}
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="eyebrow text-navy/55">
+                      {tourPlaying ? 'Touring the site' : 'Four stops on site'}
+                    </span>
+                    <div className="flex gap-2">
                       <button
-                        key={s.id}
                         type="button"
-                        onClick={() => setActiveHotspot(s)}
-                        className={`h-1 flex-1 rounded-full transition ${
-                          s.id === activeHotspot.id ? 'bg-navy' : 'bg-navy/15 hover:bg-navy/30'
-                        }`}
-                        aria-label={`Stop ${i + 1}: ${s.label}`}
-                      />
-                    ))}
+                        onClick={() => goToStop(stopIndex - 1)}
+                        className="grid h-10 w-10 place-items-center rounded-full ring-1 ring-navy/20 transition hover:bg-navy hover:text-paper"
+                        aria-label="Previous stop"
+                      >
+                        <ChevronLeft className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => goToStop(stopIndex + 1)}
+                        className="grid h-10 w-10 place-items-center rounded-full bg-navy text-paper transition hover:bg-ink"
+                        aria-label="Next stop"
+                      >
+                        <ChevronRight className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </div>
+                  <ol className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Tour stops">
+                    {SITE_HOTSPOTS.map((s, i) => {
+                      const active = i === stopIndex;
+                      const seen = i < stopIndex;
+                      return (
+                        <li key={s.id}>
+                          <button
+                            type="button"
+                            onClick={() => goToStop(i)}
+                            aria-pressed={active}
+                            className={`relative w-full overflow-hidden rounded-xl px-3 pb-3 pt-2.5 text-left ring-1 transition ${
+                              active
+                                ? 'bg-navy text-paper ring-navy'
+                                : 'bg-paper/60 text-navy ring-navy/10 hover:ring-navy/30'
+                            }`}
+                          >
+                            <span className={`eyebrow !text-[10px] ${active ? 'text-sand' : seen ? 'text-gold-deep' : 'text-navy/45'}`}>
+                              Stop {s.n}
+                            </span>
+                            <span className="mt-0.5 block truncate text-[13px] leading-snug">{s.label}</span>
+                            <span className={`absolute inset-x-0 bottom-0 h-[3px] ${active ? 'bg-white/15' : seen ? 'bg-gold/60' : ''}`}>
+                              {active && (
+                                <span
+                                  key={`${s.id}-${tourPlaying}`}
+                                  className={`block h-full bg-sand ${tourPlaying ? 'tour-timer' : 'w-full'}`}
+                                />
+                              )}
+                            </span>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ol>
+
+                  <div key={activeHotspot.id} className="stage-detail mt-7">
+                    <h3 className="display text-[clamp(1.9rem,3vw,2.7rem)]">{activeHotspot.title}</h3>
+                    <p className="mt-3 text-[16px] font-light leading-relaxed text-navy/70">{activeHotspot.summary}</p>
+                    <img
+                      src={activeHotspot.image}
+                      alt=""
+                      className="mt-6 aspect-[2/1] w-full rounded-2xl object-cover"
+                      loading="lazy"
+                    />
+                    <ul className="mt-5 divide-y divide-line-light border-y border-line-light">
+                      {activeHotspot.highlights.map((h) => (
+                        <li key={h} className="flex items-center gap-3 py-2.5 text-[15px]">
+                          <span className="h-1.5 w-1.5 bg-gold" /> {h}
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                 </div>
               </div>
