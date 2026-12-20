@@ -96,15 +96,15 @@ export function PledgePanel({
 
         {mode === 'materials' ? (
           <>
-            <div className="no-scrollbar -mx-5 mt-6 flex gap-2 overflow-x-auto px-5 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="Filter materials">
+            <div className="no-scrollbar -mx-5 mt-5 flex gap-2 overflow-x-auto px-5 py-1 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="Filter materials">
               {categories.map((c) => (
                 <button
                   key={c}
                   type="button"
                   aria-pressed={category === c}
                   onClick={() => setCategory(c)}
-                  className={`shrink-0 rounded-full px-3.5 py-2 text-[13px] transition ${
-                    category === c ? 'bg-sand text-ink' : 'text-paper/70 ring-1 ring-white/15 hover:ring-white/35'
+                  className={`shrink-0 whitespace-nowrap rounded-full border px-3.5 py-2 text-[13px] transition ${
+                    category === c ? 'border-sand bg-sand text-ink' : 'border-white/15 text-paper/70 hover:border-white/35'
                   }`}
                 >
                   {c}
