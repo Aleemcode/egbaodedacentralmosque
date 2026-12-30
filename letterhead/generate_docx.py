@@ -213,7 +213,7 @@ def build():
     fr2 = f_right.add_paragraph()
     fr2.alignment = WD_ALIGN_PARAGRAPH.RIGHT
     fr2.paragraph_format.space_after = Pt(0)
-    add_run(fr2, "NGN: 1312913910  |  USD Domiciliary: 5076230045  |  Target: ₦500M", size=8, bold=True, color=NAVY)
+    add_run(fr2, "NGN: 1312913910  |  Abroad: LaunchGood (website)  |  Target: ₦500M", size=8, bold=True, color=NAVY)
 
     doc.save(OUT_DOCX)
     print(f"Generated DOCX letterhead: {OUT_DOCX}")
