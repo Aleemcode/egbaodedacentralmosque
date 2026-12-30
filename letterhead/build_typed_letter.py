@@ -1,8 +1,9 @@
 """Typed appeal letter on the official letterhead: editable Word file + matching PDF and PNG.
-   python3 letterhead/build_typed_letter.py
+   python3 letterhead/build_typed_letter.py            blank signature line -> output/
+   python3 letterhead/build_typed_letter.py --signed   Chief Imam's signature, PDF and PNG only -> signed/ (never committed)
 Figures and accounts come from campaign-data.json."""
 import html as H
-import json, os, re, subprocess, uuid, zipfile
+import json, os, re, subprocess, sys, uuid, zipfile
 from pathlib import Path
 
 from docx.enum.text import WD_ALIGN_PARAGRAPH
@@ -126,13 +127,13 @@ def rich(t):
     return re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r'<a href="\2">\1</a>', t)
 
 
-def pdf():
+def pdf(out_base, signer=SIGNER, signature=None):
     css = """<style>.header{padding-top:7mm;padding-bottom:5mm}.ref-strip{padding-top:4.5mm}.ref-line{width:44mm}
 .body-area{display:block;padding:4mm 18mm 2mm}.watermark{position:absolute;left:57mm;top:50mm}
 .t{position:relative;font-size:9.9pt;line-height:1.42}.t p{margin-bottom:2.3mm}.t b{font-weight:600}.t a{color:#2E679E}
 .t .s{color:#3A7BB9;font-weight:600}.t h1{font-size:11pt;line-height:1.35;font-weight:700;margin-bottom:2.6mm}
 .t .li{display:grid;grid-template-columns:6mm 1fr;margin-bottom:1mm}.t .li.end{margin-bottom:2.3mm}
-.sig{width:72mm;border-top:1px solid #0F1D2B;margin-top:13mm;padding-top:1.2mm}.sig+div{font-size:9.2pt}</style></head>"""
+.sig{position:relative;width:72mm;border-top:1px solid #0F1D2B;margin-top:13mm;padding-top:1.2mm}.sig img{position:absolute;left:5mm;bottom:calc(100% - 1mm);width:38mm}.sig.on{margin-top:19mm}.sig+div{font-size:9.2pt}</style></head>"""
     out = ""
     for i, (k, t) in enumerate(BLOCKS):
         if k == "li":
@@ -141,20 +142,26 @@ def pdf():
             out += f'<div class="li{" end" if end else ""}"><span>{m}</span><span>{rich(t)}</span></div>'
         else:
             out += f"<p>{rich(t)}</p>"
-    letter = f'<div class="t"><p class="s">{SALAAM}</p><h1>{SUBJECT}</h1>{out}<div>{CLOSE}</div><div class="sig"><b>{SIGNER}</b></div><div>{H.escape(FOR)}</div></div>'
+    mark = f'<img src="{signature.as_uri()}" alt="Signature">' if signature else ""
+    cls = "sig on" if signature else "sig"
+    letter = f'<div class="t"><p class="s">{SALAAM}</p><h1>{SUBJECT}</h1>{out}<div>{CLOSE}</div><div class="{cls}">{mark}<b>{signer}</b></div><div>{H.escape(FOR)}</div></div>'
     page = (DIR / "letterhead.html").read_text().replace("</head>", css, 1).replace("</main>", letter + "</main>", 1)
     page = re.sub(r"<title>.*?</title>", "<title>Appeal for Sadaqah Jariyah Support — Egba Odeda Central Mosque</title>", page)
     tmp = DIR / "typed-letter.tmp.html"
     tmp.write_text(page)
     chrome = os.environ.get("CHROME_PATH", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
-    subprocess.run([chrome, "--headless=new", "--disable-gpu", "--no-pdf-header-footer", "--virtual-time-budget=3000", f"--print-to-pdf={OUT}.pdf", tmp.as_uri()], check=True, capture_output=True)
+    subprocess.run([chrome, "--headless=new", "--disable-gpu", "--no-pdf-header-footer", "--virtual-time-budget=3000", f"--print-to-pdf={out_base}.pdf", tmp.as_uri()], check=True, capture_output=True)
     # 300 dpi image of the same page (poppler).
-    subprocess.run(["pdftoppm", "-r", "300", "-singlefile", "-png", f"{OUT}.pdf", str(OUT)], check=True)
+    subprocess.run(["pdftoppm", "-r", "300", "-singlefile", "-png", f"{out_base}.pdf", str(out_base)], check=True)
     tmp.unlink()
 
 
 if __name__ == "__main__":
+    if "--signed" in sys.argv:
+        folder = DIR / "signed"
+        pdf(folder / "egba-odeda-central-mosque-appeal-letter-signed", "Chief Imam", folder / "chief-imam-signature.png")
+        sys.exit(print("Built signed PDF and PNG in", folder.name))
     build(f"{OUT}.docx", body)
     embed_outfit(f"{OUT}.docx")
-    pdf()
+    pdf(OUT)
     print("Built", OUT.name + ".{docx,pdf,png}")
