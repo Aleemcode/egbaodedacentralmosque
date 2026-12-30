@@ -1548,6 +1548,25 @@ export default function App() {
               <div className="eyebrow text-paper/45">Site</div>
               <p className="mt-5 text-[15px] leading-relaxed text-paper/80">{campaignData.location}</p>
             </div>
+            <div className="col-span-2 flex flex-col gap-5 border-t border-line-dark pt-8 sm:flex-row sm:items-center sm:gap-10 md:col-span-4">
+              <div className="eyebrow text-paper/45">Follow the build</div>
+              <ul className="flex flex-col gap-3 text-[15px] text-paper/80 sm:flex-row sm:gap-10">
+                {campaignData.socials.map((a) => (
+                  <li key={a.platform}>
+                    {/* No link until the account's exact address is in campaign-data.json. */}
+                    {a.url ? (
+                      <a href={a.url} target="_blank" rel="noreferrer" className="hover:text-sand">
+                        <span className="text-paper/45">{a.platform}</span> · {a.name} ↗
+                      </a>
+                    ) : (
+                      <span>
+                        <span className="text-paper/45">{a.platform}</span> · {a.name}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </div>
 

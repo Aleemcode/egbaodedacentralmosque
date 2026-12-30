@@ -30,6 +30,18 @@
     "status": "live",
     "note": "Diaspora and international donors give by card (USD and other currencies) on LaunchGood."
   },
+  "socials": [
+    {
+      "platform": "Facebook",
+      "name": "Egba Odeda Central Mosque",
+      "url": ""
+    },
+    {
+      "platform": "X",
+      "name": "@EgbaOdedaMosque",
+      "url": "https://x.com/EgbaOdedaMosque"
+    }
+  ],
   "contacts": [
     {
       "role": "Chief Imam / Mosque Representative",
