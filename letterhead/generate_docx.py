@@ -75,7 +75,42 @@ def add_run(p, text, size=10, bold=False, italic=False, color=NAVY, font_name="O
     return r
 
 
-def build():
+def placeholder_body(doc):
+    # BODY PLACEHOLDER AREA (Editable)
+    ref_p = doc.add_paragraph()
+    ref_p.paragraph_format.space_before = Pt(4)
+    ref_p.paragraph_format.space_after = Pt(14)
+    add_run(ref_p, "Our Ref: EOCM/BFC/_______", size=9.5, color=STEEL)
+    add_run(ref_p, "                                                              ", size=9.5)
+    add_run(ref_p, "Date: ________________________", size=9.5, color=STEEL)
+
+    sal = doc.add_paragraph()
+    sal.paragraph_format.space_after = Pt(10)
+    add_run(sal, "Assalamu Alaikum Warahmatullahi Wabarakatuh,", size=10.5, bold=True, color=MOSQUE_BLUE)
+
+    subj = doc.add_paragraph()
+    subj.paragraph_format.space_after = Pt(10)
+    add_run(subj, "RE: [INSERT LETTER SUBJECT / APPEAL HEADING HERE]", size=11, bold=True, color=NAVY)
+
+    body = doc.add_paragraph()
+    body.paragraph_format.line_spacing = 1.4
+    body.paragraph_format.space_after = Pt(14)
+    add_run(
+        body,
+        "[Replace this placeholder block with your letter text. Ready-to-use formal appeal copy is available in strategy/copy-and-outreach-kit.md.]",
+        size=10.5,
+        italic=True,
+        color=STEEL,
+    )
+
+    sig = doc.add_paragraph()
+    sig.paragraph_format.space_before = Pt(18)
+    add_run(sig, "Wassalamu Alaikum Warahmatullahi Wabarakatuh,\n\n", size=10.5, color=NAVY)
+    add_run(sig, "____________________________________\n", size=10.5, color=STEEL)
+    add_run(sig, "For: Building & Fundraising Committee, Egba Odeda Central Mosque", size=10, bold=True, color=MOSQUE_BLUE)
+
+
+def build(out=OUT_DOCX, write_body=placeholder_body):
     doc = Document()
 
     section = doc.sections[0]
@@ -142,38 +177,7 @@ def build():
         color=NAVY,
     )
 
-    # BODY PLACEHOLDER AREA (Editable)
-    ref_p = doc.add_paragraph()
-    ref_p.paragraph_format.space_before = Pt(4)
-    ref_p.paragraph_format.space_after = Pt(14)
-    add_run(ref_p, "Our Ref: EOCM/BFC/_______", size=9.5, color=STEEL)
-    add_run(ref_p, "                                                              ", size=9.5)
-    add_run(ref_p, "Date: ________________________", size=9.5, color=STEEL)
-
-    sal = doc.add_paragraph()
-    sal.paragraph_format.space_after = Pt(10)
-    add_run(sal, "Assalamu Alaikum Warahmatullahi Wabarakatuh,", size=10.5, bold=True, color=MOSQUE_BLUE)
-
-    subj = doc.add_paragraph()
-    subj.paragraph_format.space_after = Pt(10)
-    add_run(subj, "RE: [INSERT LETTER SUBJECT / APPEAL HEADING HERE]", size=11, bold=True, color=NAVY)
-
-    body = doc.add_paragraph()
-    body.paragraph_format.line_spacing = 1.4
-    body.paragraph_format.space_after = Pt(14)
-    add_run(
-        body,
-        "[Replace this placeholder block with your letter text. Ready-to-use formal appeal copy is available in strategy/copy-and-outreach-kit.md.]",
-        size=10.5,
-        italic=True,
-        color=STEEL,
-    )
-
-    sig = doc.add_paragraph()
-    sig.paragraph_format.space_before = Pt(18)
-    add_run(sig, "Wassalamu Alaikum Warahmatullahi Wabarakatuh,\n\n", size=10.5, color=NAVY)
-    add_run(sig, "____________________________________\n", size=10.5, color=STEEL)
-    add_run(sig, "For: Building & Fundraising Committee, Egba Odeda Central Mosque", size=10, bold=True, color=MOSQUE_BLUE)
+    write_body(doc)
 
     # FOOTER
     footer = section.footer
@@ -215,8 +219,8 @@ def build():
     fr2.paragraph_format.space_after = Pt(0)
     add_run(fr2, "NGN: 1312913910  |  Abroad: LaunchGood (website)  |  Target: ₦500M", size=8, bold=True, color=NAVY)
 
-    doc.save(OUT_DOCX)
-    print(f"Generated DOCX letterhead: {OUT_DOCX}")
+    doc.save(out)
+    print(f"Generated DOCX letterhead: {out}")
 
 
 if __name__ == "__main__":
