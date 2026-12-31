@@ -455,7 +455,6 @@ const ClosingCtaScene: React.FC<{ orientation: 'landscape' | 'vertical' }> = ({ 
   const visualBarPct = Math.max(3, (received / target) * 100);
 
   const ngn = campaignData.bankAccounts.find((b) => b.currency === 'NGN')!;
-  const usd = campaignData.bankAccounts.find((b) => b.currency === 'USD')!;
 
   const enter = spring({ frame, fps, config: { damping: 18, stiffness: 110 } });
   const barAnim = interpolate(frame, [12, 48], [0, visualBarPct], {
@@ -641,7 +640,7 @@ const ClosingCtaScene: React.FC<{ orientation: 'landscape' | 'vertical' }> = ({ 
               letterSpacing: '0.08em',
             }}
           >
-            {ngn.bank} — Official Project Accounts
+            {ngn.bank} — Official Project Account
           </div>
           <div style={{ fontSize: isVert ? 26 : 24, fontWeight: 700, margin: '6px 0 16px 0' }}>
             {ngn.accountName}
@@ -658,12 +657,14 @@ const ClosingCtaScene: React.FC<{ orientation: 'landscape' | 'vertical' }> = ({ 
               <div style={{ fontSize: isVert ? 42 : 40, fontWeight: 800, letterSpacing: '0.04em' }}>
                 {ngn.accountNumber}
               </div>
+              <div style={{ fontSize: isVert ? 20 : 17, fontWeight: 600 }}>Bank transfer</div>
             </div>
             <div style={{ background: NAVY, borderRadius: 14, padding: '16px 20px' }}>
-              <div style={{ fontSize: 15, fontWeight: 700, color: SAND }}>DOLLAR (USD)</div>
-              <div style={{ fontSize: isVert ? 42 : 40, fontWeight: 800, letterSpacing: '0.04em' }}>
-                {usd.accountNumber}
+              <div style={{ fontSize: 15, fontWeight: 700, color: SAND }}>OUTSIDE NIGERIA, BY CARD</div>
+              <div style={{ fontSize: isVert ? 42 : 40, fontWeight: 800, letterSpacing: '0.01em' }}>
+                LaunchGood
               </div>
+              <div style={{ fontSize: isVert ? 20 : 17, fontWeight: 600 }}>Use the button on our website</div>
             </div>
           </div>
           <div style={{ marginTop: 16, fontSize: isVert ? 22 : 20, fontWeight: 600 }}>
