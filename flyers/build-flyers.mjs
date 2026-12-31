@@ -505,7 +505,7 @@ const a4Html = `<!doctype html>
               <div class="acct-bank">${ngnAcct.bank}</div>
             </div>
             <div class="acct-pill">
-              <div class="acct-cur">US Dollar (USD) Domiciliary</div>
+              <div class="acct-cur">Outside Nigeria</div>
               <div class="acct-num">${usdAcct.accountNumber}</div>
               <div class="acct-bank">${usdAcct.bank} · Diaspora</div>
             </div>
@@ -523,7 +523,7 @@ const a4Html = `<!doctype html>
       </div>
       <div class="bottom-footnote">
         <span>Egba Odeda Central Mosque Building &amp; Fundraising Committee</span>
-        <span>Share this flyer — guiding others to good earns equal reward</span>
+        <span>Please share this flyer</span>
       </div>
     </section>
   </div>

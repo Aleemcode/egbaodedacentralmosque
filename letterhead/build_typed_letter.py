@@ -32,8 +32,8 @@ BLOCKS = [
     ("li", "3.|**A Dedicated Spiritual Washing Centre** ensuring dignified Islamic Janazah preparation for our community; and"),
     ("li", "4.|**Five Commercial Waqf Shops**, thoughtfully incorporated so ongoing rental income sustains the mosque's utilities and maintenance for future generations."),
     ("p", f"The committee's total funding target for the complete complex is **{naira(D['campaignTarget'])} (Five Hundred Million Naira)**. Through the generosity of early supporters, **{naira(D['amountReceived'])}** has been received so far, leaving a current shortfall of **{naira(D['campaignTarget'] - D['amountReceived'])}**."),
-    ("p", "The Prophet Muhammad (peace and blessings be upon him) assured us: **“Whoever builds a mosque for Allah, Allah will build for him a house like it in Paradise.”** (Sahih al-Bukhari & Muslim)."),
-    ("p", "We respectfully appeal for your generous donation — whether as a lump-sum contribution, a family legacy gift in memory of beloved parents, or by sponsoring specific construction elements such as blocks (₦1,000/unit), cement (₦13,200/bag), reinforcement steel (₦1,350,000/ton), the 120m community borehole (₦2,500,000), or the 30,000L water tower (₦3,500,000)."),
+    ("p", f"The Prophet Muhammad (peace and blessings be upon him) assured us: **“{D['hadithQuote']}”** ({D['hadithSource']})."),
+    ("p", "We respectfully appeal for your generous donation — whether as a lump-sum contribution or by sponsoring specific construction elements such as blocks (₦1,000/unit), cement (₦13,200/bag), reinforcement steel (₦1,350,000/ton), the 120m community borehole (₦2,500,000), or the 30,000L water tower (₦3,500,000). You can also give on behalf of parents and loved ones who have passed away. Alongside our du'a, sadaqah given for them is among the good that can still benefit them, and in shaa Allah its reward will reach them in their graves."),
     ("p", "**Official Project Bank Details — ZENITH BANK PLC:**"),
     ("li", f"•|Account Name: **{NGN['accountName']}**"),
     ("li", f"•|Naira (NGN) Account: **{NGN['accountNumber']}**"),
@@ -130,7 +130,7 @@ def rich(t):
 def pdf(out_base, signer=SIGNER, signature=None):
     css = """<style>.header{padding-top:7mm;padding-bottom:5mm}.ref-strip{padding-top:4.5mm}.ref-line{width:44mm}
 .body-area{display:block;padding:4mm 18mm 2mm}.watermark{position:absolute;left:57mm;top:50mm}
-.t{position:relative;font-size:9.9pt;line-height:1.42}.t p{margin-bottom:2.3mm}.t b{font-weight:600}.t a{color:#2E679E}
+.t{position:relative;font-size:9.9pt;line-height:1.39}.t p{margin-bottom:2.3mm}.t b{font-weight:600}.t a{color:#2E679E}
 .t .s{color:#3A7BB9;font-weight:600}.t h1{font-size:11pt;line-height:1.35;font-weight:700;margin-bottom:2.6mm}
 .t .li{display:grid;grid-template-columns:6mm 1fr;margin-bottom:1mm}.t .li.end{margin-bottom:2.3mm}
 .sig{position:relative;width:72mm;border-top:1px solid #0F1D2B;margin-top:13mm;padding-top:1.2mm}.sig img{position:absolute;left:5mm;bottom:calc(100% - 1mm);width:38mm}.sig.on{margin-top:19mm}.sig+div{font-size:9.2pt}</style></head>"""

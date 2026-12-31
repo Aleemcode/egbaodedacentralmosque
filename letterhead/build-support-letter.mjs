@@ -100,9 +100,10 @@ footer b{font-weight:600;color:#2E679E}
 <div><p>We are constructing an integrated four-in-one Islamic complex comprising:</p>
 <ol>${buildings.map(([a, b], i) => `<li><b>${i + 1}.</b><span><b>${a}</b> ${b}</span></li>`).join('')}</ol></div>
 <p>The committee's total funding target for the complete complex is <b>${naira(d.campaignTarget)} (Five Hundred Million Naira)</b>. Through the generosity of early supporters, <b>${naira(d.amountReceived)}</b> has been received so far, leaving a current shortfall of <b>${naira(shortfall)}</b>.</p>
-<div class="hadith">The Prophet Muhammad (peace and blessings be upon him) assured us:<q>Whoever builds a mosque for Allah, Allah will build for him a house like it in Paradise.</q><small>Sahih al-Bukhari &amp; Muslim</small></div>
-<div><p>We respectfully appeal for your generous donation — whether as a lump-sum contribution, a family legacy gift in memory of beloved parents, or by sponsoring specific construction elements such as:</p>
-<div class="mats">${sponsor.map(([a, b, c]) => `<div>${a}<b>${b}</b>${c}</div>`).join('')}</div></div>
+<div class="hadith">The Prophet Muhammad (peace and blessings be upon him) assured us:<q>${d.hadithQuote}</q><small>${d.hadithSource}</small></div>
+<div><p>We respectfully appeal for your generous donation — whether as a lump-sum contribution or by sponsoring specific construction elements such as:</p>
+<div class="mats">${sponsor.map(([a, b, c]) => `<div>${a}<b>${b}</b>${c}</div>`).join('')}</div>
+<p style="margin-top:2.6mm">You can also give on behalf of parents and loved ones who have passed away. Alongside our du'a, sadaqah given for them is among the good that can still benefit them, and in shaa Allah its reward will reach them in their graves.</p></div>
 <div class="give"><div><small class="h">Zenith Bank PLC · Naira (NGN) account</small><div class="n">${ngn.accountNumber}</div><div class="an">${ngn.accountName}</div></div>
 <a class="lg" href="${esc(give.url)}"><span><small class="h">Outside Nigeria</small><strong>LaunchGood</strong><small>Scan the code to give by card</small></span><img src="${qr}" alt="LaunchGood QR code"></a></div>
 <div class="close"><div><p>For verification, site visits, or receipt acknowledgment, please contact <b>${d.contacts[0].display}</b> or <b>${d.contacts[1].display}</b>.</p>
