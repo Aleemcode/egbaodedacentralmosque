@@ -501,7 +501,7 @@ const ClosingCtaScene: React.FC<{ orientation: 'landscape' | 'vertical' }> = ({ 
               textTransform: 'uppercase',
             }}
           >
-            Every Block &amp; Naira Builds Your Jannah
+            Every block and every Naira counts
           </div>
           <div style={{ color: '#CBD5E1', fontSize: isVert ? 22 : 19, marginTop: 4 }}>
             Sponsor from ₦1,000 (1 Block) · ₦13,200 (1 Bag of Cement)
