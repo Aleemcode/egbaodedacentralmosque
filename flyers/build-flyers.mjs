@@ -722,7 +722,7 @@ const squareHtml = `<!doctype html>
     <section class="hero">
       <img src="${rendersBaseUrl}/04-main-mosque-hero-perspective.png" alt="Mosque Render" />
       <div class="hero-overlay">
-        <h1 class="hero-title">₦500M Mosque Complex:<br/><span>Build Your House in Jannah</span></h1>
+        <h1 class="hero-title">₦500M Mosque Complex:<br/><span>Every Block Counts</span></h1>
         <p class="hero-desc">Central Mosque · Multipurpose Hall · Spiritual Washing Centre · 5 Self-Sustaining Waqf Shops</p>
       </div>
     </section>
@@ -758,7 +758,7 @@ const squareHtml = `<!doctype html>
 
       <div class="bank-qr">
         <div>
-          <div class="bk-top">${ngnAcct.bank} — Official Project Accounts</div>
+          <div class="bk-top">${ngnAcct.bank} — Official Project Account</div>
           <div class="bk-name">${ngnAcct.accountName}</div>
           <div class="bk-pair tabular">
             <div class="bk-box">
@@ -766,8 +766,8 @@ const squareHtml = `<!doctype html>
               <div class="bk-num">${ngnAcct.accountNumber}</div>
             </div>
             <div class="bk-box">
-              <div class="bk-cur">Dollar (USD)</div>
-              <div class="bk-num">${usdAcct.accountNumber}</div>
+              <div class="bk-cur">Outside Nigeria, by card</div>
+              <div class="bk-num">LaunchGood</div>
             </div>
           </div>
           <div class="bk-foot"><span>Inquiries / WhatsApp:</span> ${contactLine} &nbsp;|&nbsp; <span>${data.websiteDomain}</span></div>
@@ -947,7 +947,7 @@ const statusHtml = `<!doctype html>
     <div class="top-center">
       <div class="logo-box">${logoHorizInverse}</div>
       <div class="badge">₦500M Mosque Complex Appeal</div>
-      <h1 class="headline">Build a House of Allah.<br/><span>Build Your Jannah.</span></h1>
+      <h1 class="headline">Build a House of Allah.<br/><span>Every Block Counts.</span></h1>
       <p class="subline">${data.location}</p>
     </div>
 
@@ -992,8 +992,8 @@ const statusHtml = `<!doctype html>
             <div class="dp-num">${ngnAcct.accountNumber}</div>
           </div>
           <div class="dp-box">
-            <div class="dp-cur">USD Domiciliary</div>
-            <div class="dp-num">${usdAcct.accountNumber}</div>
+            <div class="dp-cur">Outside Nigeria, by card</div>
+            <div class="dp-num">LaunchGood</div>
           </div>
         </div>
         <div class="dp-contact"><strong>WhatsApp / Call:</strong> ${contactLine}</div>
@@ -1198,8 +1198,8 @@ const weeklyHtml = `<!doctype html>
               <div class="c-num">${ngnAcct.accountNumber}</div>
             </div>
             <div class="c-pill">
-              <div class="c-cur">Dollar (USD)</div>
-              <div class="c-num">${usdAcct.accountNumber}</div>
+              <div class="c-cur">Outside Nigeria, by card</div>
+              <div class="c-num">LaunchGood</div>
             </div>
           </div>
           <div class="c-contacts"><span>Confirm via WhatsApp:</span> ${contactLine} &nbsp;|&nbsp; <span>${data.websiteDomain}</span></div>

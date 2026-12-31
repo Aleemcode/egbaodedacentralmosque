@@ -76,7 +76,7 @@ Wassalamu Alaikum Warahmatullahi Wabarakatuh,
 
 ### Ad Variant 1 — Spiritual Legacy (*Sadaqah Jariyah*)
 - **Primary Text:** Every prayer whispered inside a mosque you helped build writes reward in your book of deeds long after this life. Join us to build the **Egba Odeda Central Mosque** along Abeokuta–Ibadan Road, Orile Emere, Ogun State — complete with a Multipurpose Hall, Spiritual Washing Centre, and 5 Waqf shops that keep the mosque self-sustaining. Our goal is ₦500M; ₦2.5M has been received and ₦497.5M remains. Sponsor even 10 blocks (`₦10,000`) or 1 bag of cement (`₦13,200`) today.
-- **Headline:** Build Your House in Jannah — Support Egba Odeda Central Mosque
+- **Headline:** Build a House for Allah — Support Egba Odeda Central Mosque
 - **CTA Button:** `Donate Now` / `Learn More` → `https://egbaodedacentralmosque.org`
 
 ### Ad Variant 2 — Concrete Material Sponsorship (*Low Friction*)
